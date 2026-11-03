@@ -1,6 +1,9 @@
 zone "DomainExpansion.com" {
-    type master;
-    file "/etc/bind/zones/db.DomainExpansion.com";
-    allow-update { 172.20.0.100; };
-    notify no;
+    type secondary;
+
+    file "/var/cache/bind/db.DomainExpansion.com";
+
+    primaries {
+        172.20.0.100;
+    };
 };

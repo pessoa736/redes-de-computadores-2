@@ -27,8 +27,6 @@
             </h3>
         </section>
         <hr/>
-        <button type="button" onclick="location.pathname = location.pathname.replace(/^\/ns[12]\//, '/ns1/')">ns1</button>
-        <button type="button" onclick="location.pathname = location.pathname.replace(/^\/ns[12]\//, '/ns2/')">ns2</button>
         <info-do-balacobaco>
             <h2>Servidor</h2>
             <table border="1" cellpadding="6">
@@ -41,6 +39,10 @@
             <tr><td>Document root</td><td><!--# echo var="document_root" --></td></tr>
             <tr><td>Hora do servidor</td><td><!--# echo var="time_iso8601" --></td></tr>
             <tr><td>Hora (GMT)</td><td><!--# echo var="date_gmt" --></td></tr>
+            <tr>
+                <td>DNS utilizado pelo proxy</td>
+                <td><!--# echo var="http_x_dns_server" default="Acesso direto" --></td>
+            </tr>
             </table>
             
             <h2>Cliente e requisição</h2>
