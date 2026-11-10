@@ -29,7 +29,7 @@ services:
     volumes:
       - ./bind9/named.conf.local:/etc/bind/named.conf.local:ro
       - ./bind9/named.conf.options:/etc/bind/named.conf.options:ro
-      - bind-data:/var/cache/bind
+      - ./bind9:/var/cache/bind
     networks:
       rede-do-balacobaco:
         ipv4_address: 172.20.0.101
@@ -64,7 +64,7 @@ services:
       - app1
       - app2
     networks:
-      rede-do-balacobaco:
+      - rede-do-balacobaco
 
 
 
@@ -93,7 +93,7 @@ services:
     cap_add:
       - NET_ADMIN
     networks:
-      rede-do-balacobaco:
+      - rede-do-balacobaco
   
 
 

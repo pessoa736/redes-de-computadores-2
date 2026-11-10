@@ -1,0 +1,198 @@
+]633;E;docker compose ps -a;9d721462-483b-41ca-9d50-02927ed2a027]633;Cservice "bind9" refers to undefined volume bind-data: invalid compose project
+[
+    {
+        "Name": "redes-de-computadores-2_rede-do-balacobaco",
+        "Id": "afc35d86d00519ec1059482f0072c8eff0e4b83b8f613da2cfe4c1b5750c2131",
+        "Created": "2026-11-03T20:10:50.278604914-03:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.20.0.0/16",
+                    "IPRange": "",
+                    "Gateway": "172.20.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+            "com.docker.compose.config-hash": "2dca0afbcc0dfc9d24abea33672b63a94d049b638dc078d84d09692b31426648",
+            "com.docker.compose.network": "rede-do-balacobaco",
+            "com.docker.compose.project": "redes-de-computadores-2",
+            "com.docker.compose.version": "5.5.1"
+        },
+        "Containers": {
+            "05a399f84a8991244ba2269e87ab196b6d273a5ea1d324cbd52dc8a68212d72d": {
+                "Name": "redes-de-computadores-2-dnsmasq-1",
+                "EndpointID": "46b946325d2fed359e4a9adb9378aa523993b8bc3592a7fb27bc1496824733d2",
+                "MacAddress": "f2:77:6b:55:99:b3",
+                "IPv4Address": "172.20.0.100/16",
+                "IPv6Address": ""
+            },
+            "1e1cba1168b60b2c3f8c82ba103d9fa6878d79365af6f31c8763f9828c312f8f": {
+                "Name": "redes-de-computadores-2-bind9-1",
+                "EndpointID": "87a99ebdbb3a2b93b66ca9ec93f34fc03ba0711d36369811b0c275f9cc4fe9c9",
+                "MacAddress": "52:5b:a4:5e:89:8d",
+                "IPv4Address": "172.20.0.101/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.20.0.0/16": {
+                        "IPsInUse": 5,
+                        "DynamicIPsAvailable": 65531
+                    }
+                }
+            }
+        }
+    }
+]
+service "bind9" refers to undefined volume bind-data: invalid compose project
+
+
+
+
+services:
+
+
+
+
+  dnsmasq:
+    hostname: ns1
+    image: jpillora/dnsmasq:latest
+    volumes:
+      - ./dnsmasq/dnsmasq.conf:/etc/dnsmasq.conf:ro
+      - ./dnsmasq/dinamic-hosts:/etc/dnsmasq.d/dinamic-hosts:rw
+      - ./dnsmasq/order.sh:/etc/dnsmasq.d/order.sh:ro
+    cap_add:
+      - NET_ADMIN
+    restart: always
+    networks:
+      rede-do-balacobaco:
+        ipv4_address: 172.20.0.100
+
+  bind9:
+    hostname: ns2
+    image: ubuntu/bind9:latest 
+    environment:
+      - BIND9_USER=root
+    volumes:
+      - ./bind9/named.conf.local:/etc/bind/named.conf.local:ro
+      - ./bind9/named.conf.options:/etc/bind/named.conf.options:ro
+      - bind-data:/var/cache/bind
+    networks:
+      rede-do-balacobaco:
+        ipv4_address: 172.20.0.101
+    
+    restart: unless-stopped
+
+    depends_on:
+      - dnsmasq
+
+
+
+
+
+
+  proxy-rev:
+    hostname: proxy-reverso-super-fodastico
+    image: ubuntu/nginx:latest
+    working_dir: /var/www/html/
+    ports:
+      - "8080:90"
+  
+    volumes:
+      - ./rev-proxy/:/etc/nginx/templates/:ro
+      - ./rev-proxy/resolv.conf:/etc/resolv.conf:ro
+      - ./rev-proxy/logs/:/etc/nginx/logs:rw
+      - ./rev-proxy/static/:/var/www/html/:ro
+      - ./rev-proxy/esperar-dns.sh:/docker-entrypoint.d/esperar-dns.sh:ro
+    command: ["nginx", "-g", "daemon off;"]
+
+    depends_on:
+      - dnsmasq
+      - app1
+      - app2
+    networks:
+      rede-do-balacobaco:
+
+
+
+
+
+
+
+
+
+  app1:
+    hostname: app-super-fodastico-1
+    build:
+      context: .
+      dockerfile: dockerfile-app-setup
+    ports:
+      - "8081:90"
+
+    volumes: 
+      - ./app1/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./app1/logs/:/etc/nginx/logs:rw
+      - ./app1/static/:/var/www/html/:ro
+    command: ["nginx", '-g', 'daemon off;']
+
+    depends_on:
+      - dnsmasq
+    cap_add:
+      - NET_ADMIN
+    networks:
+      rede-do-balacobaco:
+  
+
+
+
+
+
+
+  app2:
+    hostname: app-super-fodastico-2
+    build:
+      context: .
+      dockerfile: dockerfile-app-setup
+    ports:
+      - "8082:90"
+
+    volumes: 
+      - ./app2/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./app2/logs/:/etc/nginx/logs:rw
+      - ./app2/static/:/var/www/html/:ro
+    command: ["nginx", '-g', 'daemon off;']
+    depends_on:
+      - dnsmasq
+    cap_add:
+      - NET_ADMIN
+    networks:
+      rede-do-balacobaco:
+
+  
+
+
+networks:
+  rede-do-balacobaco:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+        
+        
