@@ -8,6 +8,7 @@ RUN apt-get update \
         curl \
         dnsutils \
         iproute2 \
+        isc-dhcp-client \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /tests

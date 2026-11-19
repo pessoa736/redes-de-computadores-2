@@ -4,20 +4,25 @@ set -euo pipefail
 check_a_record() {
     local name=$1
     local expected=$2
-    local actual='' attempt
+    local actual='' response='' answer_count=0 attempt
 
-    # O hook grava o hosts e sinaliza o dnsmasq de forma assíncrona.
+    # Leases e a recarga do dnsmasq podem convergir em momentos diferentes.
+    # Contamos as respostas cruas para não esconder A duplicados com sort -u.
     for ((attempt = 1; attempt <= 15; attempt++)); do
-        actual=$(dig @"$DNS1" +time=2 +tries=1 +short "$name" A 2>/dev/null | sort -u)
-        if [ "$actual" = "$expected" ]; then
-            printf '%-48s esperado=%s resposta=%s\n' "$name" "$expected" "$actual"
+        response=$(dig @"$DNS1" +time=2 +tries=1 +noall +answer "$name" A 2>/dev/null)
+        actual=$(printf '%s\n' "$response" | awk '$4 == "A" {print $5}' | sort -u)
+        answer_count=$(printf '%s\n' "$response" | awk '$4 == "A" {count++} END {print count + 0}')
+        if [ "$actual" = "$expected" ] && [ "$answer_count" -eq 1 ]; then
+            printf '%-48s esperado=%s resposta=%s registros=1\n' \
+                "$name" "$expected" "$actual"
             return 0
         fi
         sleep 1
     done
 
-    printf '%-48s esperado=%s resposta=%s\n' "$name" "$expected" "${actual:-<vazia>}"
-    printf 'ERRO: a resposta de %s não convergiu para o IP atual em 15 tentativas.\n' \
+    printf '%-48s esperado=%s resposta=%s registros=%s\n' \
+        "$name" "$expected" "${actual:-<vazia>}" "$answer_count"
+    printf 'ERRO: %s não convergiu para exatamente um A com o IP atual.\n' \
         "$name" >&2
     return 1
 }
