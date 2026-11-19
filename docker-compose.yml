@@ -4,8 +4,7 @@ services:
     image: jpillora/dnsmasq:latest
     volumes:
       - ./dnsmasq/dnsmasq.conf:/etc/dnsmasq.conf:ro
-      - ./state/dnsmasq/dinamic-hosts:/etc/dnsmasq.d/dinamic-hosts:rw
-      - ./dnsmasq/order.sh:/etc/dnsmasq.d/order.sh:ro
+      - ./state/dnsmasq:/var/lib/dnsmasq:rw
     cap_add:
       - NET_ADMIN
     restart: always

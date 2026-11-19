@@ -1,5 +1,4 @@
-# Modelo inicial de state/dnsmasq/dinamic-hosts.
-#
-# Não coloque leases reais neste arquivo versionado. O script lab.sh prepara
-# uma cópia em state/ e dnsmasq/order.sh adiciona, atualiza e remove os hosts.
-# Deixar o arquivo sem registros evita que um clone novo comece com IPs velhos.
+# Artefato do experimento histórico por hook; não é usado pelo Compose atual.
+# O lab.sh não copia mais este modelo e nenhum lease deve ser adicionado aqui.
+# O DDNS ativo usa state/dnsmasq/dnsmasq.leases diretamente pelo dnsmasq.
+# Este arquivo permanece apenas para documentar o formato do experimento antigo.

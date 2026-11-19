@@ -27,11 +27,6 @@ prepare() {
         "$ROOT/rev-proxy/logs" \
         "$ROOT/app1/logs" \
         "$ROOT/app2/logs"
-
-    if [ ! -f "$ROOT/state/dnsmasq/dinamic-hosts" ]; then
-        cp "$ROOT/dnsmasq/dinamic-hosts.example" \
-            "$ROOT/state/dnsmasq/dinamic-hosts"
-    fi
 }
 
 require_docker() {

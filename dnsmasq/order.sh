@@ -1,5 +1,9 @@
 #!/bin/sh
 
+# EXPERIMENTO HISTÓRICO, NÃO MONTADO PELO COMPOSE.
+# O dnsmasq já publica os leases DHCP no DNS. Usar este hook junto com o
+# mecanismo nativo cria dois registros A idênticos. Ver docs/relatorio-fase-1.md.
+
 action=$1
 IP=$3
 host=$4

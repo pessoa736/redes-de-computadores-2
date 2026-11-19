@@ -30,7 +30,7 @@ docker compose --project-directory "$ROOT" -f "$ROOT/docker-compose.yml" \
 printf '%s\n' 'OK: docker-compose.yml.'
 
 printf '%s\n' '[3/3] Conferindo os arquivos locais de estado...'
-test -f state/dnsmasq/dinamic-hosts
+test -d state/dnsmasq
 test -d state/bind9
 test -d state/test-results
 printf '%s\n' 'OK: state/dnsmasq, state/bind9 e state/test-results.'
