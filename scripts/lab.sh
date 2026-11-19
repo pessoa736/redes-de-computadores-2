@@ -14,6 +14,7 @@ Uso: ./scripts/lab.sh <comando> [argumentos]
   restart   Reinicia os containers existentes, sem apagar volumes ou estado.
   reset     DESTRUTIVO: remove containers, volumes e state/; depois sobe tudo.
   test      Executa a bateria da Fase 0 e grava um relatório em state/.
+  test-ddns Executa os testes da Fase 1; recria app1 e clientes descartáveis.
   status    Mostra os containers do laboratório.
   logs      Encaminha argumentos para docker compose logs.
 EOF
@@ -75,6 +76,11 @@ case "${1:-}" in
         prepare
         require_docker
         exec "$ROOT/tests/run.sh"
+        ;;
+    test-ddns)
+        prepare
+        require_docker
+        exec "$ROOT/tests/run-ddns.sh"
         ;;
     status)
         require_docker
