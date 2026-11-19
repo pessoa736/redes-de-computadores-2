@@ -1,0 +1,70 @@
+Relatório executável da Fase 0
+Data UTC: 2026-11-19T18:07:47Z
+Commit: e0636e4
+Diretório: /home/davi/Documents/GitHub/redes-de-computadores-2
+
+
+===== Configuração e sintaxe =====
+[1/3] Validando sintaxe dos scripts shell...
+OK: 18 scripts.
+[2/3] Validando o Compose, incluindo o perfil de testes...
+OK: docker-compose.yml.
+[3/3] Conferindo os arquivos locais de estado...
+OK: state/dnsmasq, state/bind9 e state/test-results.
+RESULTADO: PASS (Configuração e sintaxe)
+
+===== DHCP nos aplicativos =====
+--- app1: endereços de eth0 ---
+2: eth0    inet 172.20.0.110/16 brd 172.20.255.255 scope global dynamic eth0\       valid_lft 43199sec preferred_lft 43199sec
+2: eth0    inet 172.20.0.2/16 scope global secondary eth0\       valid_lft forever preferred_lft forever
+Lease de app1 observado após 18 tentativa(s).
+--- app2: endereços de eth0 ---
+2: eth0    inet 172.20.0.115/16 brd 172.20.255.255 scope global dynamic eth0\       valid_lft 43186sec preferred_lft 43186sec
+2: eth0    inet 172.20.0.3/16 scope global secondary eth0\       valid_lft forever preferred_lft forever
+Lease de app2 observado após 1 tentativa(s).
+OK: app1 recebeu 172.20.0.110 e possui arquivo de lease.
+OK: app2 recebeu 172.20.0.115 e possui arquivo de lease.
+Resultados legíveis pelos próximos testes: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/dhcp.env
+RESULTADO: PASS (DHCP nos aplicativos)
+
+===== DNS com os IPs atuais =====
+time="2026-11-19T15:08:06-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image rc2-lab-client:latest Building 
+ Image rc2-lab-client:latest Building 
+ Image rc2-lab-client:latest Built 
+ Image rc2-lab-client:latest Built 
+ Container redes-de-computadores-2-lab-client-run-d4f9084156d3 Creating 
+ Container redes-de-computadores-2-lab-client-run-d4f9084156d3 Created 
+ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100
+ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101
+app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.110 resposta=172.20.0.110
+app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.115 resposta=172.20.0.115
+OK: dnsmasq responde com os IPs atuais dos dois leases.
+RESULTADO: PASS (DNS com os IPs atuais)
+
+===== Rotas HTTP do proxy =====
+time="2026-11-19T15:08:06-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image rc2-lab-client:latest Building 
+ Image rc2-lab-client:latest Building 
+ Image rc2-lab-client:latest Built 
+ Image rc2-lab-client:latest Built 
+ Container redes-de-computadores-2-lab-client-run-7dabec0564f8 Creating 
+ Container redes-de-computadores-2-lab-client-run-7dabec0564f8 Created 
+OK: http://proxy-rev:90/app1/ identificou app1.
+OK: http://proxy-rev:90/app2/ identificou app2.
+OK: http://localhost:8081/ identificou app1 publicado.
+OK: http://localhost:8082/ identificou app2 publicado.
+RESULTADO: PASS (Rotas HTTP do proxy)
+
+===== Amostra de balanceamento =====
+time="2026-11-19T15:08:07-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image rc2-lab-client:latest Building 
+ Image rc2-lab-client:latest Building 
+ Image rc2-lab-client:latest Built 
+ Image rc2-lab-client:latest Built 
+ Container redes-de-computadores-2-lab-client-run-69207123727b Creating 
+ Container redes-de-computadores-2-lab-client-run-69207123727b Created 
+Prontidão do upstream observada após 3 tentativa(s).
+Amostra em /aleatorio/: total=20 app1=10 app2=10 falhas=0
+OK: os dois backends apareceram na amostra de balanceamento.
+RESULTADO: PASS (Amostra de balanceamento)
