@@ -1,1 +1,4 @@
-docker compose exec proxy-rev bash -c "apt-get update  && apt-get install curl -y && curl -4 -v http://ns1.DomainExpansion.jjk.com &&  curl -4 -v http://google.com" 
+#!/bin/sh
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$ROOT/tests/test-http.sh" "$@"
