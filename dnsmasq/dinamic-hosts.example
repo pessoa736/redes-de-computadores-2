@@ -1,0 +1,5 @@
+# Modelo inicial de state/dnsmasq/dinamic-hosts.
+#
+# Não coloque leases reais neste arquivo versionado. O script lab.sh prepara
+# uma cópia em state/ e dnsmasq/order.sh adiciona, atualiza e remove os hosts.
+# Deixar o arquivo sem registros evita que um clone novo comece com IPs velhos.

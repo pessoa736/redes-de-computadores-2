@@ -12,7 +12,7 @@ services:
     image: jpillora/dnsmasq:latest
     volumes:
       - ./dnsmasq/dnsmasq.conf:/etc/dnsmasq.conf:ro
-      - ./dnsmasq/dinamic-hosts:/etc/dnsmasq.d/dinamic-hosts:rw
+      - ./state/dnsmasq/dinamic-hosts:/etc/dnsmasq.d/dinamic-hosts:rw
       - ./dnsmasq/order.sh:/etc/dnsmasq.d/order.sh:ro
     cap_add:
       - NET_ADMIN
@@ -29,7 +29,7 @@ services:
     volumes:
       - ./bind9/named.conf.local:/etc/bind/named.conf.local:ro
       - ./bind9/named.conf.options:/etc/bind/named.conf.options:ro
-      - ./bind9:/var/cache/bind
+      - ./state/bind9:/var/cache/bind:rw
     networks:
       rede-do-balacobaco:
         ipv4_address: 172.20.0.101

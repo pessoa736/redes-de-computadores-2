@@ -1,4 +1,9 @@
-
 *.log
 log/
 logs/
+
+# Dados gerados pelos daemons e pelos testes não fazem parte do código do lab.
+/state/
+/bind9/cache/
+/bind9/*.jnl
+/dnsmasq/dinamic-hosts
