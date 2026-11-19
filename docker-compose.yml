@@ -1,12 +1,4 @@
-
-
-
-
 services:
-
-
-
-
   dnsmasq:
     hostname: ns1
     image: jpillora/dnsmasq:latest
@@ -23,7 +15,7 @@ services:
 
   bind9:
     hostname: ns2
-    image: ubuntu/bind9:latest 
+    image: ubuntu/bind9:latest
     environment:
       - BIND9_USER=root
     volumes:
@@ -33,16 +25,9 @@ services:
     networks:
       rede-do-balacobaco:
         ipv4_address: 172.20.0.101
-    
     restart: unless-stopped
-
     depends_on:
       - dnsmasq
-
-
-
-
-
 
   proxy-rev:
     hostname: proxy-reverso-super-fodastico
@@ -51,7 +36,6 @@ services:
     working_dir: /var/www/html/
     ports:
       - "8080:90"
-  
     volumes:
       - ./rev-proxy/:/etc/nginx/templates/:ro
       - ./rev-proxy/resolv.conf:/etc/resolv.conf:ro
@@ -59,21 +43,12 @@ services:
       - ./rev-proxy/static/:/var/www/html/:ro
       - ./rev-proxy/esperar-dns.sh:/docker-entrypoint.d/esperar-dns.sh:ro
     command: ["nginx", "-g", "daemon off;"]
-
     depends_on:
       - dnsmasq
       - app1
       - app2
     networks:
       - rede-do-balacobaco
-
-
-
-
-
-
-
-
 
   app1:
     hostname: app-super-fodastico-1
@@ -82,25 +57,17 @@ services:
       dockerfile: dockerfile-app-setup
     ports:
       - "8081:90"
-
-    volumes: 
+    volumes:
       - ./app1/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./app1/logs/:/etc/nginx/logs:rw
       - ./app1/static/:/var/www/html/:ro
-    command: ["nginx", '-g', 'daemon off;']
-
+    command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - dnsmasq
     cap_add:
       - NET_ADMIN
     networks:
       - rede-do-balacobaco
-  
-
-
-
-
-
 
   app2:
     hostname: app-super-fodastico-2
@@ -109,21 +76,17 @@ services:
       dockerfile: dockerfile-app-setup
     ports:
       - "8082:90"
-
-    volumes: 
+    volumes:
       - ./app2/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./app2/logs/:/etc/nginx/logs:rw
       - ./app2/static/:/var/www/html/:ro
-    command: ["nginx", '-g', 'daemon off;']
+    command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - dnsmasq
     cap_add:
       - NET_ADMIN
     networks:
-      rede-do-balacobaco:
-
-  
-
+      - rede-do-balacobaco
 
   # Cliente usado apenas pelos testes. As ferramentas ficam na imagem,
   # evitando apt-get install dentro dos containers a cada verificação.
@@ -151,5 +114,3 @@ networks:
     ipam:
       config:
         - subnet: 172.20.0.0/16
-        
-        
