@@ -7,3 +7,6 @@ logs/
 /bind9/cache/
 /bind9/*.jnl
 /dnsmasq/dinamic-hosts
+
+# Perguntas e anotações locais do agente, sem versionamento.
+/agent_ask.md
