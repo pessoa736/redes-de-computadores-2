@@ -46,7 +46,8 @@ services:
 
   proxy-rev:
     hostname: proxy-reverso-super-fodastico
-    image: ubuntu/nginx:latest
+    # A re-resolução dinâmica de upstreams no Nginx OSS exige >= 1.27.3.
+    image: nginx:1.29
     working_dir: /var/www/html/
     ports:
       - "8080:90"

@@ -1,47 +1,52 @@
 error_log /var/log/nginx/error.log debug;
 
-
-
-upstream apps 
+# "resolve" evita que o balanceamento fique preso ao IP encontrado no startup.
+# Requer Nginx OSS >= 1.27.3 e uma zona de memória compartilhada.
+upstream apps
 {
-    server app-super-fodastico-1.DomainExpansion.com:90;
-    server app-super-fodastico-2.DomainExpansion.com:90;
+    zone apps 64k;
+    resolver 172.20.0.100 valid=5s ipv6=off;
+
+    server app-super-fodastico-1.DomainExpansion.com:90 resolve;
+    server app-super-fodastico-2.DomainExpansion.com:90 resolve;
 }
 
-server 
+server
 {
     listen 90;
     ssi on;
 
-    resolver 172.20.0.100 valid=5s;
+    # Usado pelos proxy_pass com variáveis e pelas rotas de diagnóstico.
+    resolver 172.20.0.100 valid=5s ipv6=off;
+    resolver_timeout 5s;
 
-    location / 
+    location /
     {
         root /var/www/html;
         index index.html;
     }
 
-    location /aleatorio/ 
+    location /aleatorio/
     {
         proxy_ignore_client_abort off;
         proxy_pass http://apps/;
     }
-    
-    location /app1/ 
+
+    location /app1/
     {
-        proxy_pass http://app-super-fodastico-1.DomainExpansion.com:90/;
+        set $backend_app1 app-super-fodastico-1.DomainExpansion.com;
+        proxy_pass http://$backend_app1:90/;
     }
 
-    location /app2/ 
+    location /app2/
     {
-        proxy_pass http://app-super-fodastico-2.DomainExpansion.com:90/;
+        set $backend_app2 app-super-fodastico-2.DomainExpansion.com;
+        proxy_pass http://$backend_app2:90/;
     }
-
-
 
     location ~ ^/ns1/(?<svc>[^/]+)/?(?<resto>.*)$
     {
-        resolver 172.20.0.100 valid=5s;
+        resolver 172.20.0.100 valid=5s ipv6=off;
 
         proxy_set_header X-DNS-Server "ns1 (172.20.0.100)";
         add_header X-DNS-Server "ns1 (172.20.0.100)" always;
@@ -51,7 +56,7 @@ server
 
     location ~ ^/ns2/(?<ini>[^/]*?)super(?<fim>[^/]*)/?(?<resto>.*)$
     {
-        resolver 172.20.0.101 valid=5s;
+        resolver 172.20.0.101 valid=5s ipv6=off;
 
         proxy_set_header X-DNS-Server "ns2 (172.20.0.101)";
         add_header X-DNS-Server "ns2 (172.20.0.101)" always;
