@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+COMPOSE=(docker compose --project-directory "$ROOT" -f "$ROOT/docker-compose.yml")
+
+usage() {
+    cat <<'EOF'
+Uso: ./scripts/lab.sh <comando> [argumentos]
+
+  prepare   Cria diretórios e arquivos locais de estado.
+  up        Prepara o estado, constrói as imagens e sobe o laboratório.
+  down      Para e remove os containers, preservando volumes e state/.
+  restart   Reinicia os containers existentes, sem apagar volumes ou estado.
+  reset     DESTRUTIVO: remove containers, volumes e state/; depois sobe tudo.
+  test      Executa a bateria da Fase 0 e grava um relatório em state/.
+  status    Mostra os containers do laboratório.
+  logs      Encaminha argumentos para docker compose logs.
+EOF
+}
+
+prepare() {
+    mkdir -p \
+        "$ROOT/state/dnsmasq" \
+        "$ROOT/state/bind9" \
+        "$ROOT/state/test-results" \
+        "$ROOT/rev-proxy/logs" \
+        "$ROOT/app1/logs" \
+        "$ROOT/app2/logs"
+
+    if [ ! -f "$ROOT/state/dnsmasq/dinamic-hosts" ]; then
+        cp "$ROOT/dnsmasq/dinamic-hosts.example" \
+            "$ROOT/state/dnsmasq/dinamic-hosts"
+    fi
+}
+
+require_docker() {
+    if ! docker info >/dev/null 2>&1; then
+        cat >&2 <<'EOF'
+ERRO: o daemon do Docker não está acessível.
+Inicie o serviço Docker (ou configure seu contexto rootless) e tente novamente.
+O comando "docker compose config" não precisa do daemon, mas os demais testes precisam.
+EOF
+        return 1
+    fi
+}
+
+case "${1:-}" in
+    prepare)
+        prepare
+        ;;
+    up)
+        prepare
+        require_docker
+        "${COMPOSE[@]}" up -d --build --remove-orphans
+        "${COMPOSE[@]}" ps -a
+        ;;
+    down)
+        require_docker
+        "${COMPOSE[@]}" --profile test down --remove-orphans
+        ;;
+    restart)
+        prepare
+        require_docker
+        "${COMPOSE[@]}" restart
+        "${COMPOSE[@]}" ps -a
+        ;;
+    reset)
+        require_docker
+        "${COMPOSE[@]}" --profile test down -v --remove-orphans
+        rm -rf -- \
+            "$ROOT/state/dnsmasq" \
+            "$ROOT/state/bind9" \
+            "$ROOT/state/test-results"
+        prepare
+        "${COMPOSE[@]}" up -d --build --remove-orphans
+        "${COMPOSE[@]}" ps -a
+        ;;
+    test)
+        prepare
+        require_docker
+        exec "$ROOT/tests/run.sh"
+        ;;
+    status)
+        require_docker
+        "${COMPOSE[@]}" --profile test ps -a
+        ;;
+    logs)
+        require_docker
+        shift
+        "${COMPOSE[@]}" logs "$@"
+        ;;
+    *)
+        usage
+        exit 2
+        ;;
+esac
