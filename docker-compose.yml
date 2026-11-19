@@ -124,6 +124,26 @@ services:
   
 
 
+  # Cliente usado apenas pelos testes. As ferramentas ficam na imagem,
+  # evitando apt-get install dentro dos containers a cada verificação.
+  lab-client:
+    profiles: ["test"]
+    image: rc2-lab-client:latest
+    build:
+      context: ./tests
+      dockerfile: Dockerfile
+    working_dir: /tests
+    volumes:
+      - ./tests/container:/tests:ro
+    environment:
+      DOMAIN: DomainExpansion.com
+      DNS1: 172.20.0.100
+      PROXY_URL: http://proxy-rev:90
+      APP1_NAME: app-super-fodastico-1.DomainExpansion.com
+      APP2_NAME: app-super-fodastico-2.DomainExpansion.com
+    networks:
+      - rede-do-balacobaco
+
 networks:
   rede-do-balacobaco:
     driver: bridge
