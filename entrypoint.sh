@@ -1,5 +1,30 @@
 #!/bin/sh
 
+# Antes do dhclient, o único endereço fora do pool é o atribuído pelo Docker.
+# As portas publicadas 8081/8082 dependem desse endereço continuar presente.
+docker_cidr=$(ip -4 -o addr show dev eth0 | awk '
+    {
+        split($4, address, "/")
+        split(address[1], octet, ".")
+        if (!(octet[1] == 172 && octet[2] == 20 && octet[3] == 0 &&
+              octet[4] >= 110 && octet[4] <= 150)) {
+            print $4
+            exit
+        }
+    }')
+
 echo 'send host-name = gethostname();' > /etc/dhcp/dhclient.conf
 dhclient -cf /etc/dhcp/dhclient.conf eth0
+
+# Em alguns restarts o dhclient remove o IP Docker ao configurar o lease.
+# Restaure o CIDR original para manter o port publishing funcional.
+if [ -n "$docker_cidr" ] && \
+   ! ip -4 -o addr show dev eth0 | grep -F "inet $docker_cidr " >/dev/null; then
+    ip address add "$docker_cidr" dev eth0
+fi
+
+# O entrypoint do Ubuntu Nginx recria este symlink a cada start. Removê-lo
+# torna `docker compose restart` idempotente em vez de falhar com "File exists".
+rm -f /etc/nginx/sites-enabled/default.conf
+
 exec /docker-entrypoint.sh "$@"
