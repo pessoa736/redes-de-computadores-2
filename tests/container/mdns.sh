@@ -4,8 +4,12 @@
 # um avahi-daemon local + D-Bus no próprio cliente.
 set -euo pipefail
 
-: "${EXPECT_HOSTS:=app-super-fodastico-1 app-super-fodastico-2}"
+# "=" (sem ":"): EXPECT_HOSTS vazio é válido (só checar ausências).
+: "${EXPECT_HOSTS=app-super-fodastico-1 app-super-fodastico-2}"
 : "${ABSENT_HOSTS:=}"
+# SKIP_HTTP=1: cliente em outro segmento (Fase 3, refletor) descobre e
+# resolve, mas não tem rota L3 até 172.20.0.0/16 — o GET não se aplica.
+: "${SKIP_HTTP:=0}"
 fail=0
 ok()  { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FALHA: %s\n' "$*" >&2; fail=$((fail + 1)); }
@@ -35,7 +39,9 @@ for host in $EXPECT_HOSTS; do
 
     # 3. Acessar o endpoint descoberto (endereço + porta vindos do mDNS).
     marker="<h1>app${host##*-}</h1>"
-    if curl -fsS --max-time 5 "http://$addr:$port/" | grep -qF "$marker"; then
+    if [ "$SKIP_HTTP" = 1 ]; then
+        ok "GET pulado: $addr não é roteável a partir deste segmento (só descoberta)"
+    elif curl -fsS --max-time 5 "http://$addr:$port/" | grep -qF "$marker"; then
         ok "GET http://$addr:$port/ (descoberto via mDNS) contém $marker"
     else
         bad "endpoint descoberto http://$addr:$port/ não respondeu $marker"

@@ -145,9 +145,38 @@ services:
     networks:
       - rede-do-balacobaco
 
+  # Fase 3 (extensão): "outro segmento". Só sobe com --profile lan-sim.
+  # O refletor está nas duas redes e repete o mDNS de uma na outra; o
+  # lan-client só enxerga a lan-simulada, como um aparelho de outra rede.
+  mdns-reflector:
+    profiles: ["lan-sim"]
+    image: rc2-lab-client:latest
+    entrypoint: ["sh", "-c", "rm -f /run/avahi-daemon/pid; exec avahi-daemon --no-chroot --no-rlimits -f /etc/avahi/reflector.conf"]
+    volumes:
+      - ./mdns/reflector.conf:/etc/avahi/reflector.conf:ro
+    networks:
+      - rede-do-balacobaco
+      - lan-simulada
+
+  lan-client:
+    profiles: ["lan-sim"]
+    image: rc2-lab-client:latest
+    working_dir: /tests
+    volumes:
+      - ./tests/container:/tests:ro
+    networks:
+      - lan-simulada
+
 networks:
   rede-do-balacobaco:
     driver: bridge
     ipam:
       config:
         - subnet: 172.20.0.0/16
+  # Segmento separado para o experimento do refletor mDNS (sem rota L3
+  # até 172.20.0.0/16: o Docker isola redes bridge diferentes).
+  lan-simulada:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.251.0/24

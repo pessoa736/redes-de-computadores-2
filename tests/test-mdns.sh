@@ -10,7 +10,10 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 COMPOSE=(docker compose --project-directory "$ROOT" -f "$ROOT/docker-compose.yml")
 fail=0
 
-restore() { "${COMPOSE[@]}" start dnsmasq bind9 app2 >/dev/null 2>&1 || true; }
+restore() {
+    "${COMPOSE[@]}" start dnsmasq bind9 app2 >/dev/null 2>&1 || true
+    "${COMPOSE[@]}" --profile lan-sim rm -sf mdns-reflector >/dev/null 2>&1 || true
+}
 trap restore EXIT
 
 client() { "${COMPOSE[@]}" --profile test run --rm -T "$@" lab-client bash /tests/mdns.sh; }
@@ -44,5 +47,22 @@ echo "== 4. independência: ns1 (dnsmasq) e ns2 (bind9) parados =="
 client || fail=$((fail + 1))
 "${COMPOSE[@]}" start dnsmasq bind9 >/dev/null
 echo "OK: ns1 e ns2 religados"
+
+echo "== 5. outro segmento: cliente na lan-simulada, via refletor mDNS =="
+LAN=("${COMPOSE[@]}" --profile lan-sim)
+lan_client() { "${LAN[@]}" run --rm -T "$@" lan-client bash /tests/mdns.sh; }
+echo "-- 5a. sem refletor: o multicast não atravessa de uma rede para a outra"
+"${LAN[@]}" rm -sf mdns-reflector >/dev/null 2>&1 || true
+if lan_client -e SKIP_HTTP=1 -e EXPECT_HOSTS= \
+        -e ABSENT_HOSTS="app-super-fodastico-1 app-super-fodastico-2"; then
+    echo "OK: sem refletor, a lan-simulada não vê os apps"
+else
+    fail=$((fail + 1))
+fi
+echo "-- 5b. com refletor: descoberta e resolução atravessam"
+"${LAN[@]}" up -d mdns-reflector >/dev/null 2>&1
+sleep 5
+lan_client -e SKIP_HTTP=1 || fail=$((fail + 1))
+"${LAN[@]}" rm -sf mdns-reflector >/dev/null 2>&1 || true
 
 exit "$fail"
