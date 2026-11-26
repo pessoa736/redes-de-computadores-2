@@ -27,15 +27,15 @@ no-resolv
 no-hosts
 domain=DomainExpansion.test
 local=/DomainExpansion.test/
-auth-zone=DomainExpansion.test,172.30.0.0/24
-auth-server=ns.DomainExpansion.test,172.30.0.2
-host-record=ns.DomainExpansion.test,172.30.0.2
+auth-zone=DomainExpansion.test,172.31.250.0/24
+auth-server=ns.DomainExpansion.test,172.31.250.2
+host-record=ns.DomainExpansion.test,172.31.250.2
 expand-hosts
 interface=eth0
 # O dnsmasq 2.80 impõe um mínimo de dois minutos para o lease.
-dhcp-range=172.30.0.100,172.30.0.110,255.255.255.0,2m
-dhcp-option=option:router,172.30.0.1
-dhcp-option=option:dns-server,172.30.0.2
+dhcp-range=172.31.250.100,172.31.250.110,255.255.255.0,2m
+dhcp-option=option:router,172.31.250.1
+dhcp-option=option:dns-server,172.31.250.2
 dhcp-leasefile=/tmp/dnsmasq.leases
 log-facility=-
 log-dhcp
@@ -43,11 +43,11 @@ EOF
 
 docker compose --project-directory "$ROOT" -f "$ROOT/docker-compose.yml" \
     --profile test build lab-client >/dev/null
-docker network create --driver bridge --subnet 172.30.0.0/24 "$NETWORK" >/dev/null
+docker network create --driver bridge --subnet 172.31.250.0/24 "$NETWORK" >/dev/null
 docker run -d \
     --name "$DNS_NAME" \
     --network "$NETWORK" \
-    --ip 172.30.0.2 \
+    --ip 172.31.250.2 \
     --cap-add NET_ADMIN \
     -v "$RESULTS/dnsmasq.conf:/etc/dnsmasq.conf:ro" \
     --entrypoint /usr/sbin/dnsmasq \
@@ -60,8 +60,8 @@ for ((attempt = 1; attempt <= 20; attempt++)); do
         exit 1
     fi
     if docker run --rm --network "$NETWORK" --entrypoint dig "$IMAGE" \
-        @172.30.0.2 +time=1 +tries=1 +short ns.DomainExpansion.test A 2>/dev/null |
-        grep -Fx 172.30.0.2 >/dev/null; then
+        @172.31.250.2 +time=1 +tries=1 +short ns.DomainExpansion.test A 2>/dev/null |
+        grep -Fx 172.31.250.2 >/dev/null; then
         break
     fi
     [ "$attempt" -lt 20 ] || {
@@ -99,7 +99,7 @@ done
 IP=$(awk -F= '$1 == "LEASE_IP" {print $2}' "$RESULTS/A.env")
 test -n "$IP"
 actual=$(docker run --rm --network "$NETWORK" --entrypoint dig "$IMAGE" \
-    @172.30.0.2 +time=2 +tries=1 +short "$FQDN" A | sort -u)
+    @172.31.250.2 +time=2 +tries=1 +short "$FQDN" A | sort -u)
 if [ "$actual" != "$IP" ]; then
     printf 'ERRO: registro inicial da expiração esperado=%s observado=%s.\n' \
         "$IP" "${actual:-<vazio>}" >&2
@@ -128,7 +128,7 @@ if [ "$renewed" -ne 1 ]; then
     exit 1
 fi
 actual=$(docker run --rm --network "$NETWORK" --entrypoint dig "$IMAGE" \
-    @172.30.0.2 +time=2 +tries=1 +short "$FQDN" A | sort -u)
+    @172.31.250.2 +time=2 +tries=1 +short "$FQDN" A | sort -u)
 if [ "$actual" != "$IP" ]; then
     printf 'ERRO: renovação alterou o nome inesperadamente: esperado=%s observado=%s.\n' \
         "$IP" "${actual:-<vazio>}" >&2
@@ -142,7 +142,7 @@ docker rm -f "$CLIENT_NAME" >/dev/null
 start=$(date +%s)
 for ((attempt = 1; attempt <= 180; attempt++)); do
     actual=$(docker run --rm --network "$NETWORK" --entrypoint dig "$IMAGE" \
-        @172.30.0.2 +time=1 +tries=1 +short "$FQDN" A 2>/dev/null | sort -u)
+        @172.31.250.2 +time=1 +tries=1 +short "$FQDN" A 2>/dev/null | sort -u)
     if [ -z "$actual" ]; then
         elapsed=$(($(date +%s) - start))
         printf 'OK: registro expirou sem DHCPRELEASE após aproximadamente %ds.\n' "$elapsed"
@@ -157,7 +157,7 @@ printf '%s\n' '--- leases no momento da falha ---' >&2
 docker exec "$DNS_NAME" cat /tmp/dnsmasq.leases >&2 || true
 printf '%s\n' '--- resposta DNS completa ---' >&2
 docker run --rm --network "$NETWORK" --entrypoint dig "$IMAGE" \
-    @172.30.0.2 +time=2 +tries=1 "$FQDN" A >&2 || true
+    @172.31.250.2 +time=2 +tries=1 "$FQDN" A >&2 || true
 printf '%s\n' '--- últimos logs do dnsmasq isolado ---' >&2
 docker logs --timestamps --tail 60 "$DNS_NAME" >&2 || true
 exit 1

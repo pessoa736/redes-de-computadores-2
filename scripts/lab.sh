@@ -16,6 +16,8 @@ Uso: ./scripts/lab.sh <comando> [argumentos]
   test      Executa a bateria da Fase 0 e grava um relatório em state/.
   test-ddns Executa os testes da Fase 1; recria app1 e clientes descartáveis.
   test-status Para app1 e valida status, degradação e recuperação.
+  test-bind9 Valida o BIND9 secundário: AXFR, convergência, PTR e restart.
+  test-mdns Valida mDNS/DNS-SD; para app2, dnsmasq e bind9 temporariamente.
   status    Mede os serviços; use --details para JSON diagnóstico completo.
   logs      Encaminha argumentos para docker compose logs.
 EOF
@@ -87,6 +89,16 @@ case "${1:-}" in
         prepare
         require_docker
         exec "$ROOT/tests/run-status.sh"
+        ;;
+    test-bind9)
+        prepare
+        require_docker
+        exec "$ROOT/tests/test-bind9.sh"
+        ;;
+    test-mdns)
+        prepare
+        require_docker
+        exec "$ROOT/tests/test-mdns.sh"
         ;;
     status)
         require_docker

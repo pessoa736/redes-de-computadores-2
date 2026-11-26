@@ -67,10 +67,14 @@ def baseline():
     print("OK: proxy mede DNS, backends, rotas e leases do dnsmasq.")
     report = lab_report()
     assert report["core_state"] == "READY"
-    for service in ("app1", "app2", "proxy-rev", "dnsmasq"):
+    for service in ("app1", "app2", "proxy-rev", "dnsmasq", "bind9"):
         assert report["services"][service]["state"] == "READY"
-    assert report["services"]["bind9"]["state"] == "DOWN"
-    print("OK: lab status agrega core READY e BIND9 DOWN sem esconder o experimento quebrado.")
+    assert report["global_state"] == "READY"
+    # Usa o MESMO snapshot que declarou READY: o ns2 converge por polling
+    # (≤10 s), então um snapshot do proxy tirado antes pode estar atrasado.
+    bind9 = report["services"]["bind9"]["functional"]["details"]
+    assert all(record["answers"] == record["expected"] for record in bind9["records"])
+    print("OK: lab status agrega core e global READY, com o BIND9 secundário em dia com o ns1.")
 
 
 def degraded():

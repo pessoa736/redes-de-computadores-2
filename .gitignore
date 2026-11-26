@@ -10,3 +10,6 @@ logs/
 
 # Perguntas e anotações locais do agente, sem versionamento.
 /agent_ask.md
+
+# Bytecode gerado ao validar os scripts Python.
+__pycache__/
