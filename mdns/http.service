@@ -1,0 +1,18 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!--
+  Anúncio DNS-SD do site de cada app. O mesmo arquivo serve para app1 e app2:
+  %h vira o hostname do container. Um navegador mDNS vê:
+    PTR _http._tcp.local                          -> "<host> (lab RC2)._http._tcp.local"
+    SRV "<host> (lab RC2)._http._tcp.local"       -> <host>.local:90
+    TXT path=/ lab=redes-de-computadores-2
+-->
+<service-group>
+  <name replace-wildcards="yes">%h (lab RC2)</name>
+  <service>
+    <type>_http._tcp</type>
+    <port>90</port>
+    <txt-record>path=/</txt-record>
+    <txt-record value-format="text">lab=redes-de-computadores-2</txt-record>
+  </service>
+</service-group>

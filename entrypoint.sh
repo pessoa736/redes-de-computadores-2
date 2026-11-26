@@ -27,6 +27,13 @@ fi
 # torna `docker compose restart` idempotente em vez de falhar com "File exists".
 rm -f /etc/nginx/sites-enabled/default.conf
 
+# mDNS (Fase 3): anuncia <hostname>.local e _http._tcp por multicast.
+# Sobe depois do DHCP para publicar todos os IPs da eth0. O pid antigo
+# sobrevive a `docker compose restart` e faria o Avahi recusar a subida.
+rm -f /run/avahi-daemon/pid
+avahi-daemon --daemonize --no-chroot --no-rlimits || \
+    echo "AVISO: avahi-daemon não iniciou; mDNS indisponível" >&2
+
 # O adaptador mede o estado sob demanda; nenhum JSON estático é gerado no boot.
 python3 /opt/lab-status/server.py &
 

@@ -7,6 +7,7 @@ RUN apt-get update \
         iproute2 \
         python3 \
         dnsutils \
+        avahi-daemon \
     && rm -rf /var/lib/apt/lists/*
 
 COPY status/server.py /opt/lab-status/server.py

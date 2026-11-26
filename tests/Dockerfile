@@ -9,6 +9,9 @@ RUN apt-get update \
         dnsutils \
         iproute2 \
         isc-dhcp-client \
+        avahi-daemon \
+        avahi-utils \
+        dbus \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /tests
