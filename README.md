@@ -13,7 +13,8 @@ Isto é um laboratório incremental, não um serviço pronto para produção. A 
 - DDNS funcional pela integração nativa dos leases DHCP com o DNS;
 - status e detalhes em tempo real para apps, proxy e infraestrutura DNS;
 - BIND9 como segundo DNS: secundário replicado (AXFR) da zona do dnsmasq;
-- mDNS/DNS-SD: os apps anunciam `.local` e `_http._tcp` por multicast (Avahi).
+- mDNS/DNS-SD: os apps anunciam `.local` e `_http._tcp` por multicast (Avahi);
+- experimentos de falha (Fase 4): DNS, backend, restart total e subida limpa, com esperado × observado.
 
 A topologia inicial está em [docs/topologia-fase-0.md](docs/topologia-fase-0.md). As etapas atuais estão em [docs/ROADMAP.md](docs/ROADMAP.md) e a organização da disciplina em [docs/conteudo-didatico.md](docs/conteudo-didatico.md).
 
@@ -124,6 +125,16 @@ A rota `http://localhost:8080/ns2/app-super-fodastico-1/` acessa o app resolvend
 
 **Atenção:** para app2 e depois dnsmasq+bind9 temporariamente (um trap religa tudo). Verifica `avahi-browse`/`avahi-resolve`, acesso ao endpoint descoberto, desaparecimento e recuperação do anúncio e a descoberta com ns1 e ns2 desligados. Detalhes em [docs/relatorio-fase-3.md](docs/relatorio-fase-3.md).
 
+## Experimentos de falha (Fase 4)
+
+```sh
+./scripts/lab.sh test-falhas
+```
+
+**Atenção:** para ns1, ns2 e app1 (um de cada vez), reinicia a stack e faz uma subida limpa, apagando `state/dnsmasq` e `state/bind9` (mas não `state/test-results`). Um trap religa tudo. O resumo esperado × observado fica em `state/test-results/falhas-resumo.tsv`. Detalhes em [docs/relatorio-fase-4.md](docs/relatorio-fase-4.md).
+
+Estudo complementar do mDNS no proxy: `./scripts/lab.sh test-mdns-proxy` (Nginx descartável; para o app1 por alguns segundos).
+
 ## Comandos do laboratório
 
 ```sh
@@ -131,6 +142,8 @@ A rota `http://localhost:8080/ns2/app-super-fodastico-1/` acessa o app resolvend
 ./scripts/lab.sh test-status  # para app1 e testa falha/recuperação
 ./scripts/lab.sh test-bind9   # BIND9 secundário: AXFR, convergência, restart
 ./scripts/lab.sh test-mdns    # mDNS/DNS-SD; para serviços temporariamente
+./scripts/lab.sh test-mdns-proxy # estudo: Nginx com nomes .local
+./scripts/lab.sh test-falhas  # Fase 4: falhas, restart e subida limpa
 ./scripts/lab.sh logs         # logs de todos os serviços
 ./scripts/lab.sh logs app1    # logs de um serviço
 ./scripts/lab.sh restart      # reinicia sem apagar volumes nem state/
@@ -155,7 +168,7 @@ redes-de-computadores-2/
 ├── bind9/                   # BIND9 secundário (named.conf.local/options)
 ├── dnsmasq/                 # DHCP, DDNS nativo e hook histórico
 ├── docs/                    # roadmap, topologia e relatórios
-├── mdns/                    # Avahi: avahi-daemon.conf e serviço _http._tcp
+├── mdns/                    # Avahi: apps, serviço _http._tcp e refletor (lan-sim)
 ├── rev-proxy/               # configuração e site do proxy
 ├── shared/static/           # CSS único compartilhado pelos três serviços
 ├── scripts/                 # ciclo de vida e agregação de status
@@ -182,6 +195,7 @@ O diretório `state/` é local e ignorado pelo Git:
 - [Relatório da Fase 1 — DDNS](docs/relatorio-fase-1.md)
 - [Relatório da Fase 2 — BIND9](docs/relatorio-fase-2.md)
 - [Relatório da Fase 3 — mDNS](docs/relatorio-fase-3.md)
+- [Relatório da Fase 4 — falhas e integração](docs/relatorio-fase-4.md)
 - [Relatório de status e detalhes](docs/relatorio-status.md)
 - [Relatório de organização HTML/CSS](docs/relatorio-html-css.md)
 - [Roadmap completo](docs/ROADMAP.md)

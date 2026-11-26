@@ -96,7 +96,9 @@ A Fase 3 foi concluída: app1 e app2 anunciam `.local` e `_http._tcp` por mDNS, 
 
 ## Ordem prática da unidade
 
-**Fase 0 concluída → Fase 1 concluída → Fase 2 concluída (BIND9) → Fase 3 concluída (mDNS) → Fase 4: integração e falhas (parcial).**
+**Fase 0 concluída → Fase 1 concluída → Fase 2 concluída (BIND9) → Fase 3 concluída (mDNS) → Fase 4 concluída (integração e falhas).**
+
+A Fase 4 foi concluída: `./scripts/lab.sh test-falhas` derruba ns1, ns2 e um backend, reinicia a stack e faz uma subida limpa, comparando esperado e observado. Os experimentos revelaram e corrigiram um vazamento de leases DHCP, um timeout de conexão de 60 s no proxy e diagnósticos errados do status. Relatório: `docs/relatorio-fase-4.md`.
 
 ---
 
@@ -189,8 +191,8 @@ Teste: `./scripts/lab.sh test-bind9`.
 - [x] Expor nome `.local`, IPs anunciados, respondedor e última falha no status (`checks.mdns`).
 - [x] Acessar o serviço descoberto e confirmar nome, alvo e porta.
 - [x] Testar desaparecimento/recuperação do anúncio ao parar um serviço.
-- [ ] Se houver ambiente, repetir a descoberta a partir de outro dispositivo da LAN.
-- [ ] Só depois estudar integração do proxy com nomes `.local`.
+- [x] Descoberta a partir de outro segmento, simulado com uma segunda rede Docker e um refletor Avahi (`test-mdns`, cenário 5). Um aparelho físico da LAN não foi testado: não havia um na sessão, e o acesso exigiria anunciar o IP do host com as portas publicadas (ver relatório).
+- [x] Estudar a integração do proxy com nomes `.local` (`test-mdns-proxy`): o `resolver` do Nginx não fala mDNS; um upstream estático funciona via NSS, mas sem re-resolução e impedindo o start se o nome faltar.
 
 ### Critérios de conclusão
 
@@ -203,15 +205,20 @@ Teste: `./scripts/lab.sh test-mdns`.
 
 ---
 
-## Fase 4 — Integração e experimentos de falha
+## Fase 4 — Integração e experimentos de falha — CONCLUÍDA
 
-- [ ] Alterar leases e acompanhar DHCP → DDNS → proxy.
-- [ ] Parar um DNS e observar quais clientes/rotas são afetados.
-- [ ] Parar um backend e medir o comportamento do balanceamento.
+**Pergunta:** quando uma peça cai, o que continua, o que para, quanto demora para voltar e o status conta a verdade?
+
+
+- [x] Alterar leases e acompanhar DHCP → DDNS → proxy (agora também → AXFR → ns2; cenário 3 do `test-falhas`).
+- [x] Parar um DNS e observar quais clientes/rotas são afetados (ns1: só `/ns2/` e o balanceamento em cache seguem; ns2: só `/ns2/` cai).
+- [x] Parar um backend e medir o comportamento do balanceamento (0 falhas; pior pedido 7,2 s → corrigido com `proxy_connect_timeout 2s` e DHCPRELEASE no stop).
 - [x] Confirmar que a falha aparece como `DEGRADED`/`DOWN` no status e que a recuperação volta para `READY`.
 - [x] Executar mDNS sem os servidores DNS unicast para demonstrar independência (`test-mdns`, cenário 4).
-- [ ] Reiniciar toda a stack e comparar com uma subida limpa.
-- [ ] Consolidar resultados esperados, observados e limitações.
+- [x] Reiniciar toda a stack e comparar com uma subida limpa (achado: vazamento de leases por MAC novo a cada start → DHCPRELEASE no SIGTERM).
+- [x] Consolidar resultados esperados, observados e limitações (`docs/relatorio-fase-4.md`).
+
+Teste: `./scripts/lab.sh test-falhas`.
 
 ## Trilha das dissertações semanais
 
@@ -227,7 +234,9 @@ A bibliografia e suas conexões possíveis estão organizadas em `docs/conteudo-
 
 ## Próxima sessão
 
-1. Fase 4: parar o ns1 e medir o que continua funcionando só com o ns2 (clientes, rotas `/ns1/` e `/ns2/`).
-2. Fase 4: parar um backend e medir o balanceamento; comparar restart total com subida limpa.
-3. Opcional: mDNS a partir de outro dispositivo da LAN (Avahi com `network_mode: host` ou refletor).
-4. Opcional: proxy consumindo nomes `.local`.
+Todas as fases do roadmap estão concluídas. Extensões possíveis, em ordem de valor didático:
+
+1. mDNS para um aparelho físico da LAN: Avahi no host (`network_mode: host`) anunciando `_http._tcp` com o IP do host e as portas 8081/8082; testar com um celular.
+2. DNS UPDATE/RFC 2136 numa zona dinâmica separada do BIND9 (extensão opcional da Fase 1).
+3. Redundância de DHCP (o dnsmasq é ponto único de falha para clientes novos).
+4. Queda abrupta (`docker kill`) em vez de `stop`: medir quanto o lease e o anúncio mDNS demoram a expirar.
