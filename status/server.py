@@ -312,11 +312,24 @@ def bind9_snapshot():
     serial1 = soa1["answers"][0].split()[2] if soa1["answers"] else None
     result["serial_ns2"] = serial2
     result["serial_ns1"] = serial1
+    # Fase 4: com o ns1 fora do ar não há referência para comparar. O ns2
+    # continua servindo a última cópia transferida (até o expire do SOA),
+    # que é justamente o papel de um secundário: isso não é "desatualizado".
+    if serial1 is None:
+        result["reference"] = ("ns1 inacessível: comparação impossível; "
+                               "ns2 serve a última cópia transferida")
     # Serial diferente é normal por até ~10 s (max-refresh-time); só os
     # registros divergentes rebaixam o estado.
     records = []
     for app, fqdn in APP_NAMES.items():
         a2 = dig(DNS2, fqdn)
+        if serial1 is None:
+            if not a2["answers"]:
+                a2["state"] = "DEGRADED"
+                result["state"] = "DEGRADED"
+                result["error"] = f"ns2 sem resposta para {fqdn}"
+            records.append({"app": app, "expected": None, **a2})
+            continue
         a1 = dig(DNS1, fqdn)
         if not a2["answers"] or a2["answers"] != a1["answers"]:
             a2["state"] = "DEGRADED"
@@ -339,17 +352,22 @@ def proxy_snapshot():
                    if len(addresses) == 1 else
                    {"state": "DOWN", "error": "DNS não forneceu exatamente um endereço"})
         route = http_check(f"http://127.0.0.1:90/{app}/", MARKERS[app])
-        if route["state"] == "READY":
+        # Rota alternativa resolvida pelo ns2 (Fase 4): se o ns1 cair, o app
+        # continua alcançável por ela, então o proxy não está "DOWN".
+        ns2_route = http_check(f"http://127.0.0.1:90/ns2/{fqdn.split('.')[0]}/", MARKERS[app])
+        reachable = route["state"] == "READY" or ns2_route["state"] == "READY"
+        if reachable:
             route_alive += 1
         upstream_state = "READY"
         if any(item["state"] != "READY" for item in (dns, backend, route)):
-            upstream_state = "DEGRADED" if route["state"] == "READY" else "DOWN"
+            upstream_state = "DEGRADED" if reachable else "DOWN"
         upstreams[app] = {
             "state": upstream_state,
             "hostname": fqdn,
             "dns": dns,
             "backend": backend,
             "proxy_route": route,
+            "ns2_route": ns2_route,
         }
     checks["dnsmasq"] = dnsmasq_snapshot()
     checks["bind9"] = bind9_snapshot()
