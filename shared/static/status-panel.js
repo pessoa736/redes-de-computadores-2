@@ -137,10 +137,15 @@
 
     function bindCard(info) {
         var soa = info.soa || {};
+        var records = (info.records || []).map(function (item) {
+            return item.name + " → " + ((item.answers && item.answers.length) ? item.answers.join(", ") : "sem resposta");
+        });
         return card("BIND9", info, rows([
             ["Servidor", info.server],
-            ["SOA", (soa.answers && soa.answers.length) ? soa.answers : "sem resposta"],
-            ["Erro da consulta", soa.error]
+            ["Papel", info.role],
+            ["Serial ns2 / ns1", (info.serial_ns2 || "?") + " / " + (info.serial_ns1 || "?")],
+            ["Registros", records.length ? records : "sem resposta"],
+            ["Erro", info.error || soa.error]
         ]));
     }
 
@@ -219,8 +224,8 @@
         var bind9 = infra.bind9 || { state: "UNKNOWN" };
 
         // CORE: o que a demonstração principal precisa (proxy e DNS/DHCP).
-        // GLOBAL: pior estado de tudo; o BIND9 ainda está em correção e,
-        // enquanto estiver fora, rebaixa o global no máximo para DEGRADED.
+        // GLOBAL: pior estado de tudo; o BIND9 é redundância do DNS e, se
+        // cair, rebaixa o global no máximo para DEGRADED (o ns1 segue servindo).
         var core = worst([proxyStatus.state, dnsmasq.state]);
         var bindForGlobal = bind9.state === "DOWN" ? "DEGRADED" : bind9.state;
         var global = worst([core, results[2].data.state, results[4].data.state, bindForGlobal]);

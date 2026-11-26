@@ -104,7 +104,7 @@ def overall_states(services):
         core = "DOWN"
     else:
         core = "DEGRADED"
-    # BIND9 ainda é um experimento separado do caminho principal do proxy.
+    # BIND9 é o DNS secundário (redundância); fora do ar ele rebaixa o global.
     global_state = core
     if services["bind9"]["state"] != "READY" and core == "READY":
         global_state = "DEGRADED"

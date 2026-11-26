@@ -56,7 +56,8 @@ def dig(server, name, record="A"):
         for line in output.splitlines():
             fields = line.split()
             if len(fields) >= 5 and fields[3] == record:
-                answers.append(fields[4])
+                # SOA tem vários campos (mname rname serial ...); guarda todos.
+                answers.append(" ".join(fields[4:]) if record == "SOA" else fields[4])
         return {"state": "READY" if answers else "DOWN", "answers": answers,
                 "server": server, "name": name, "type": record}
     except Exception as exc:
@@ -72,6 +73,88 @@ def http_check(url, marker=None):
             return {"state": "READY", "http_status": response.status, "url": url}
     except Exception as exc:
         return error_result(exc, url=url)
+
+
+def mdns_query(name, timeout=1.5):
+    """Consulta mDNS de verdade (RFC 6762), sem ns1/ns2 nem bibliotecas.
+
+    Envia uma pergunta A para o grupo 224.0.0.251:5353 a partir de uma porta
+    efêmera ("legacy unicast"): quem possui o nome responde direto para nós.
+    Devolve os IPv4 anunciados e quem respondeu.
+    """
+    import random
+    import socket
+    import struct
+
+    tid = random.randint(1, 0xFFFF)
+    qname = b"".join(bytes([len(p)]) + p.encode() for p in name.rstrip(".").split("."))
+    packet = struct.pack("!HHHHHH", tid, 0, 1, 0, 0, 0) + qname + b"\0" + struct.pack("!HH", 1, 1)
+
+    def skip_name(data, offset):
+        while True:
+            length = data[offset]
+            if length == 0:
+                return offset + 1
+            if length & 0xC0 == 0xC0:      # ponteiro de compressão
+                return offset + 2
+            offset += 1 + length
+
+    answers, responders = set(), set()
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 255)
+        sock.settimeout(timeout)
+        sock.sendto(packet, ("224.0.0.251", 5353))
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            try:
+                data, source = sock.recvfrom(4096)
+            except socket.timeout:
+                break
+            if len(data) < 12 or struct.unpack("!H", data[:2])[0] != tid:
+                continue
+            qd, an = struct.unpack("!HH", data[4:8])
+            offset = 12
+            for _ in range(qd):
+                offset = skip_name(data, offset) + 4
+            for _ in range(an):
+                offset = skip_name(data, offset)
+                rtype, _cls, _ttl, rdlen = struct.unpack("!HHIH", data[offset:offset + 10])
+                offset += 10
+                if rtype == 1 and rdlen == 4:
+                    answers.add(socket.inet_ntoa(data[offset:offset + 4]))
+                    responders.add(source[0])
+                offset += rdlen
+    finally:
+        sock.close()
+    return sorted(answers), sorted(responders)
+
+
+def mdns_check():
+    name = os.uname().nodename + ".local"
+    result: dict[str, Any] = {"name": name, "group": "224.0.0.251:5353",
+                              "service": "_http._tcp porta 90"}
+    running = False
+    for comm in Path("/proc").glob("[0-9]*/comm"):
+        try:
+            if comm.read_text().strip() == "avahi-daemon":
+                running = True
+                break
+        except OSError:
+            continue
+    if not running:
+        return {**result, "state": "DOWN", "error": "avahi-daemon não está rodando"}
+    try:
+        answers, responders = mdns_query(name)
+    except Exception as exc:
+        return {**result, "state": "DOWN", "error": f"consulta mDNS falhou: {exc}"}
+    result.update(answers=answers, responders=responders)
+    if answers:
+        result["state"] = "READY"
+    else:
+        result["state"] = "DEGRADED"
+        result["error"] = f"ninguém respondeu {name} por multicast"
+    return result
 
 
 def pool_ip(value):
@@ -148,6 +231,7 @@ def app_snapshot():
     except Exception as exc:
         checks["dhcp"] = error_result(exc)
         checks["dns"] = error_result(exc)
+    checks["mdns"] = mdns_check()
 
     states = [check["state"] for check in checks.values()]
     if checks["nginx"]["state"] != "READY":
@@ -214,9 +298,34 @@ def dnsmasq_snapshot():
 
 
 def bind9_snapshot():
-    query = dig(DNS2, DOMAIN, "SOA")
-    return {"state": "READY" if query["answers"] else "DOWN",
-            "server": DNS2, "soa": query}
+    """ns2 é secundário do ns1: precisa ter o mesmo serial e os mesmos A."""
+    result: dict[str, Any] = {"state": "READY", "server": DNS2,
+                              "role": "secundário de DomainExpansion.com (AXFR do ns1)"}
+    soa2 = dig(DNS2, DOMAIN, "SOA")
+    soa1 = dig(DNS1, DOMAIN, "SOA")
+    result["soa"] = soa2
+    if not soa2["answers"]:
+        result["state"] = "DOWN"
+        result["error"] = soa2.get("error", "ns2 não respondeu o SOA da zona")
+        return result
+    serial2 = soa2["answers"][0].split()[2] if soa2["answers"] else None
+    serial1 = soa1["answers"][0].split()[2] if soa1["answers"] else None
+    result["serial_ns2"] = serial2
+    result["serial_ns1"] = serial1
+    # Serial diferente é normal por até ~10 s (max-refresh-time); só os
+    # registros divergentes rebaixam o estado.
+    records = []
+    for app, fqdn in APP_NAMES.items():
+        a2 = dig(DNS2, fqdn)
+        a1 = dig(DNS1, fqdn)
+        if not a2["answers"] or a2["answers"] != a1["answers"]:
+            a2["state"] = "DEGRADED"
+            a2["error"] = f"ns2={a2['answers']} difere do ns1={a1['answers']}"
+            result["state"] = "DEGRADED"
+            result["error"] = f"zona do ns2 desatualizada em {fqdn}"
+        records.append({"app": app, "expected": a1["answers"], **a2})
+    result["records"] = records
+    return result
 
 
 def proxy_snapshot():
