@@ -49,6 +49,7 @@ else
 fi
 
 run_step 'Rotas HTTP do proxy' "$ROOT/tests/test-http.sh"
+run_step 'HTML, CSS e ativos estáticos' "$ROOT/tests/test-static.sh"
 run_step 'Amostra de balanceamento' "$ROOT/tests/test-balance.sh"
 
 cp "$LOG" "$RESULTS/fase-0-latest.txt"

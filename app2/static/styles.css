@@ -1,11 +1,2 @@
-
-body {
-    background-color: black;
-}
-
-* {
-    color: white;
-    transition: all 0.6s ease-in-out;
-}
-
- 
+/* Compatibilidade com o endereço antigo; as regras vivem em um único arquivo. */
+@import url("/shared/styles.css");
