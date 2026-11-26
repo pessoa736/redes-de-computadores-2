@@ -88,7 +88,7 @@ Por que demora: o container parado leva o IP junto. O Nginx tenta conectar, o AR
 
 Com o nome removido, o upstream `resolve` tira o app1 do grupo sozinho: não há mais tentativas inúteis no IP morto.
 
-**Custo da correção — re-inclusão lenta.** Ao religar o app1, o DNS volta a ter o nome em ~5 s, com o mesmo IP. Mesmo assim, o balanceamento só voltou a usar o app1 depois de **40–66 s** (antes da correção eram 21–28 s, com o nome sempre presente). O upstream `resolve` do Nginx demora a tentar de novo um nome que recebeu NXDOMAIN, apesar do `valid=5s`. O mecanismo exato não foi confirmado no código do Nginx; fica registrado como medido. A troca é: zero penalidade enquanto o backend está fora, em troca de uma volta mais lenta ao grupo. As rotas diretas (`/app1/`, `/ns1/`, `/ns2/`), que resolvem por pedido, voltam assim que o DNS volta.
+**Custo da correção — re-inclusão lenta.** Ao religar o app1, o DNS volta a ter o nome em ~5 s, com o mesmo IP. Mesmo assim, o balanceamento só voltou a usar o app1 depois de **22–66 s**, conforme a execução (antes da correção eram 21–28 s, com o nome sempre presente). Na simulação do Ubuntu foram 22 s; aqui no Arch, 40–66 s. O upstream `resolve` do Nginx demora a tentar de novo um nome que recebeu NXDOMAIN, apesar do `valid=5s`. O mecanismo exato não foi confirmado no código do Nginx; fica registrado como medido. A troca é: zero penalidade enquanto o backend está fora, em troca de uma volta mais lenta ao grupo. As rotas diretas (`/app1/`, `/ns1/`, `/ns2/`), que resolvem por pedido, voltam assim que o DNS volta.
 
 **Observação em aberto:** em 1 de 4 execuções completas, um único pedido de `/aleatorio/` falhou após 12 s (o limite do `curl`) logo depois do stop do app1. A falha não se repetiu em 7 ciclos isolados de stop/sonda nem na execução final, e a causa não foi identificada.
 
@@ -137,7 +137,7 @@ Os dois caminhos chegam ao mesmo estado funcional. O estado preservado em `state
 | --- | --- | --- | --- |
 | ns1 | ns2 (autoritativo), `/ns2/*`, balanceamento (com os IPs em cache) | DNS ns1, DHCP, `/appN/`, `/ns1/*` | ~6 s até READY |
 | ns2 | todo o núcleo | `/ns2/*` | ~6 s |
-| backend | o outro app em todas as rotas; balanceamento sem falhas | as rotas daquele app | rotas diretas: ~5 s; balanceamento: 40–66 s |
+| backend | o outro app em todas as rotas; balanceamento sem falhas | as rotas daquele app | rotas diretas: ~5 s; balanceamento: 22–66 s |
 | stack inteira | — | tudo, durante o restart | 35 s (`lab.sh restart`); 23 s numa subida limpa |
 
 ## Limitações

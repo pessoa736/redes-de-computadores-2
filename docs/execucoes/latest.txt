@@ -1,23 +1,24 @@
-Relatório executável — Fase 4 (falhas) + extensões da Fase 3 + regressão completa
-Data UTC: 2026-11-26T20:15:54Z
-Base: ./scripts/lab.sh reset, depois cada bateria em sequência (códigos de saída reais).
-Nota: test-falhas foi re-executado depois de duas correções feitas a partir da 1ª execução
-completa: espera ativa pelo refresh do ns2 no teste e ordem de parada no lab.sh restart.
-As demais baterias não usam esses caminhos. Saídas: reset=0 test=0 test-ddns=0 test-status=0 test-bind9=0 test-mdns=0 test-mdns-proxy=0 test-falhas=0
+Relatório executável — portabilidade: simulação de Ubuntu 24.04.5 (máquinas do lab3-4)
+Data UTC: 2026-11-26T20:40:14Z
+Ambiente: container privilegiado ubuntu:24.04 com docker.io 29.1.3 + docker-compose-v2 2.40.3,
+usuário aluno (uid 1001, grupo docker), sem curl/column, clone na pasta 'rc2', imagens baixadas do zero.
+Saídas: up=0 test=0 test-ddns=0 test-status=0 test-bind9=0 test-mdns=0 test-mdns-proxy=0 test-falhas=0
+Depois: reset como usuário comum=0; com name: fixo no compose e down incluindo lan-sim: up=0, test=0, test-mdns=0, doctor PRONTO.
 
 
-######## ./scripts/lab.sh test
+######## [ubuntu-sim] ./scripts/lab.sh test
 Relatório executável da Fase 0
-Data UTC: 2026-11-26T19:39:44Z
-Commit: d44260c
-Diretório: /home/davi/Documents/GitHub/redes-de-computadores-2
+Data UTC: 2026-11-26T20:22:50Z
+fatal: not a git repository (or any of the parent directories): .git
+Commit:
+Diretório: /home/aluno/rc2
 
 
 ===== Configuração e sintaxe =====
 [1/4] Validando sintaxe dos scripts shell...
 OK: 34 scripts.
 [2/4] Validando sintaxe dos scripts Python sem gerar cache...
-OK: 3 scripts Python.
+OK: 4 scripts Python.
 [3/4] Validando o Compose, incluindo o perfil de testes...
 OK: docker-compose.yml.
 [4/4] Conferindo os arquivos locais de estado...
@@ -26,27 +27,29 @@ RESULTADO: PASS (Configuração e sintaxe)
 
 ===== DHCP nos aplicativos =====
 --- app1: endereços de eth0 ---
-2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.20.0.118/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43176sec preferred_lft 43176sec
+2: eth0    inet 172.20.0.2/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.117/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43160sec preferred_lft 43160sec
 Lease de app1 observado após 1 tentativa(s).
 --- app2: endereços de eth0 ---
-2: eth0    inet 172.20.0.2/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.20.0.119/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43175sec preferred_lft 43175sec
+2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.138/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43160sec preferred_lft 43160sec
 Lease de app2 observado após 1 tentativa(s).
-OK: app1 recebeu 172.20.0.118 e possui arquivo de lease.
-OK: app2 recebeu 172.20.0.119 e possui arquivo de lease.
-Resultados legíveis pelos próximos testes: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/dhcp.env
+OK: app1 recebeu 172.20.0.117 e possui arquivo de lease.
+OK: app2 recebeu 172.20.0.138 e possui arquivo de lease.
+Resultados legíveis pelos próximos testes: /home/aluno/rc2/state/test-results/dhcp.env
 RESULTADO: PASS (DHCP nos aplicativos)
 
 ===== DNS com os IPs atuais =====
+ lab-client  Built
 ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
 ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
-app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.118 resposta=172.20.0.118 registros=1
-app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.119 resposta=172.20.0.119 registros=1
+app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.117 resposta=172.20.0.117 registros=1
+app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.138 resposta=172.20.0.138 registros=1
 OK: dnsmasq responde com os IPs atuais dos dois leases.
 RESULTADO: PASS (DNS com os IPs atuais)
 
 ===== Rotas HTTP do proxy =====
+ lab-client  Built
 OK: http://proxy-rev:90/app1/ identificou app1.
 OK: http://proxy-rev:90/app2/ identificou app2.
 OK: http://localhost:8081/ identificou app1 publicado.
@@ -82,27 +85,29 @@ OK: http://localhost:8082/ inclui o painel e mantém links /status e /details se
 RESULTADO: PASS (HTML, CSS e ativos estáticos)
 
 ===== Amostra de balanceamento =====
+ lab-client  Built
 Prontidão do upstream observada após 2 tentativa(s).
 Amostra em /aleatorio/: total=20 app1=10 app2=10 falhas=0
 OK: os dois backends apareceram na amostra de balanceamento.
 RESULTADO: PASS (Amostra de balanceamento)
 
-Relatório completo: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/fase-0-20261126T193944Z.txt
+Relatório completo: /home/aluno/rc2/state/test-results/fase-0-20261126T202250Z.txt
 Falhas: 0
 
 
-######## ./scripts/lab.sh test-ddns
+######## [ubuntu-sim] ./scripts/lab.sh test-ddns
 Relatório executável da Fase 1 — DDNS funcional
-Data UTC: 2026-11-26T19:39:49Z
-Commit: d44260c
-Diretório: /home/davi/Documents/GitHub/redes-de-computadores-2
+Data UTC: 2026-11-26T20:23:20Z
+fatal: not a git repository (or any of the parent directories): .git
+Commit:
+Diretório: /home/aluno/rc2
 
 
 ===== Configuração e sintaxe =====
 [1/4] Validando sintaxe dos scripts shell...
 OK: 34 scripts.
 [2/4] Validando sintaxe dos scripts Python sem gerar cache...
-OK: 3 scripts Python.
+OK: 4 scripts Python.
 [3/4] Validando o Compose, incluindo o perfil de testes...
 OK: docker-compose.yml.
 [4/4] Conferindo os arquivos locais de estado...
@@ -111,72 +116,74 @@ RESULTADO: PASS (Configuração e sintaxe)
 
 ===== DHCP inicial nos aplicativos =====
 --- app1: endereços de eth0 ---
-2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.20.0.118/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43171sec preferred_lft 43171sec
+2: eth0    inet 172.20.0.2/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.117/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43130sec preferred_lft 43130sec
 Lease de app1 observado após 1 tentativa(s).
 --- app2: endereços de eth0 ---
-2: eth0    inet 172.20.0.2/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.20.0.119/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43171sec preferred_lft 43171sec
+2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.138/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43130sec preferred_lft 43130sec
 Lease de app2 observado após 1 tentativa(s).
-OK: app1 recebeu 172.20.0.118 e possui arquivo de lease.
-OK: app2 recebeu 172.20.0.119 e possui arquivo de lease.
-Resultados legíveis pelos próximos testes: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/dhcp.env
+OK: app1 recebeu 172.20.0.117 e possui arquivo de lease.
+OK: app2 recebeu 172.20.0.138 e possui arquivo de lease.
+Resultados legíveis pelos próximos testes: /home/aluno/rc2/state/test-results/dhcp.env
 RESULTADO: PASS (DHCP inicial nos aplicativos)
 
 ===== DNS inicial com os leases reais =====
+ lab-client  Built
 ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
 ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
-app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.118 resposta=172.20.0.118 registros=1
-app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.119 resposta=172.20.0.119 registros=1
+app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.117 resposta=172.20.0.117 registros=1
+app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.138 resposta=172.20.0.138 registros=1
 OK: dnsmasq responde com os IPs atuais dos dois leases.
 RESULTADO: PASS (DNS inicial com os leases reais)
 
 ===== Ciclo de vida DDNS com clientes descartáveis =====
-Cenário: clientes concorrentes ddns-fase1-1795721990-461879-a e ddns-fase1-1795721990-461879-b.
+ lab-client  Built
+Cenário: clientes concorrentes ddns-fase1-1795724602-6780-a e ddns-fase1-1795724602-6780-b.
 Cliente A pronto após 8 tentativa(s).
 Cliente B pronto após 1 tentativa(s).
-DNS convergiu: ddns-fase1-1795721990-461879-a.DomainExpansion.com -> 172.20.0.136 (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795721990-461879-b.DomainExpansion.com -> 172.20.0.146 (1 tentativa(s)).
-Sem duplicidade: ddns-fase1-1795721990-461879-a.DomainExpansion.com possui exatamente um registro A.
-Sem duplicidade: ddns-fase1-1795721990-461879-b.DomainExpansion.com possui exatamente um registro A.
+DNS convergiu: ddns-fase1-1795724602-6780-a.DomainExpansion.com -> 172.20.0.134 (1 tentativa(s)).
+DNS convergiu: ddns-fase1-1795724602-6780-b.DomainExpansion.com -> 172.20.0.115 (1 tentativa(s)).
+Sem duplicidade: ddns-fase1-1795724602-6780-a.DomainExpansion.com possui exatamente um registro A.
+Sem duplicidade: ddns-fase1-1795724602-6780-b.DomainExpansion.com possui exatamente um registro A.
 Renovando/revalidando o cliente A sem alterar o endereço esperado.
 Internet Systems Consortium DHCP Client 4.4.3-P1
 Copyright 2004-2022 Internet Systems Consortium.
 All rights reserved.
 For info, please visit https://www.isc.org/software/dhcp/
 
-Listening on LPF/eth0/52:03:86:82:96:bc
-Sending on   LPF/eth0/52:03:86:82:96:bc
+Listening on LPF/eth0/0a:9a:62:ec:a3:9d
+Sending on   LPF/eth0/0a:9a:62:ec:a3:9d
 Sending on   Socket/fallback
 xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement
-xid: rand init seed (0x7fa48d10) built using gethostid
-DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 3 (xid=0xbc051646)
-DHCPOFFER of 172.20.0.136 from 172.20.0.100
-DHCPREQUEST for 172.20.0.136 on eth0 to 255.255.255.255 port 67 (xid=0x461605bc)
-DHCPACK of 172.20.0.136 from 172.20.0.100 (xid=0xbc051646)
+xid: rand init seed (0x7fa49044) built using gethostid
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 3 (xid=0x8f914075)
+DHCPOFFER of 172.20.0.134 from 172.20.0.100
+DHCPREQUEST for 172.20.0.134 on eth0 to 255.255.255.255 port 67 (xid=0x7540918f)
+DHCPACK of 172.20.0.134 from 172.20.0.100 (xid=0x8f914075)
 Error: ipv4: Address already assigned.
-bound to 172.20.0.136 -- renewal in 21223 seconds.
-DNS convergiu: ddns-fase1-1795721990-461879-a.DomainExpansion.com -> 172.20.0.136 (1 tentativa(s)).
-Sem duplicidade: ddns-fase1-1795721990-461879-a.DomainExpansion.com possui exatamente um registro A.
+bound to 172.20.0.134 -- renewal in 18138 seconds.
+DNS convergiu: ddns-fase1-1795724602-6780-a.DomainExpansion.com -> 172.20.0.134 (1 tentativa(s)).
+Sem duplicidade: ddns-fase1-1795724602-6780-a.DomainExpansion.com possui exatamente um registro A.
 Cliente C assume o hostname de A enquanto A e B continuam ativos.
 Cliente C pronto após 5 tentativa(s).
-DNS convergiu: ddns-fase1-1795721990-461879-a.DomainExpansion.com -> 172.20.0.129 (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795721990-461879-b.DomainExpansion.com -> 172.20.0.146 (1 tentativa(s)).
-Sem duplicidade: ddns-fase1-1795721990-461879-a.DomainExpansion.com possui exatamente um registro A.
-Sem duplicidade: ddns-fase1-1795721990-461879-b.DomainExpansion.com possui exatamente um registro A.
+DNS convergiu: ddns-fase1-1795724602-6780-a.DomainExpansion.com -> 172.20.0.135 (1 tentativa(s)).
+DNS convergiu: ddns-fase1-1795724602-6780-b.DomainExpansion.com -> 172.20.0.115 (1 tentativa(s)).
+Sem duplicidade: ddns-fase1-1795724602-6780-a.DomainExpansion.com possui exatamente um registro A.
+Sem duplicidade: ddns-fase1-1795724602-6780-b.DomainExpansion.com possui exatamente um registro A.
 Liberando lease do cliente A.
 Killed old client process
-DNS convergiu: ddns-fase1-1795721990-461879-a.DomainExpansion.com -> 172.20.0.129 (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795721990-461879-b.DomainExpansion.com -> 172.20.0.146 (1 tentativa(s)).
+DNS convergiu: ddns-fase1-1795724602-6780-a.DomainExpansion.com -> 172.20.0.135 (1 tentativa(s)).
+DNS convergiu: ddns-fase1-1795724602-6780-b.DomainExpansion.com -> 172.20.0.115 (1 tentativa(s)).
 Liberando lease do cliente B.
 Killed old client process
 Liberando lease do cliente C.
 Killed old client process
-DNS convergiu: ddns-fase1-1795721990-461879-a.DomainExpansion.com -> <sem A> (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795721990-461879-b.DomainExpansion.com -> <sem A> (1 tentativa(s)).
+DNS convergiu: ddns-fase1-1795724602-6780-a.DomainExpansion.com -> <sem A> (1 tentativa(s)).
+DNS convergiu: ddns-fase1-1795724602-6780-b.DomainExpansion.com -> <sem A> (1 tentativa(s)).
 Enviando hostname inválido com espaço; o hostname Docker válido não deve vazar para o DNS.
 Cliente D pronto após 5 tentativa(s).
-DNS convergiu: ddns-fase1-1795721990-461879-valid.DomainExpansion.com -> <sem A> (1 tentativa(s)).
+DNS convergiu: ddns-fase1-1795724602-6780-valid.DomainExpansion.com -> <sem A> (1 tentativa(s)).
 OK: hostname inválido ficou sem nome publicado (marcação * no lease).
 Liberando lease do cliente D.
 Killed old client process
@@ -184,44 +191,50 @@ OK: registro, renovação, substituição e remoção convergiram sem resíduos.
 RESULTADO: PASS (Ciclo de vida DDNS com clientes descartáveis)
 
 ===== Expiração por tempo em rede isolada =====
-Lease curto registrado: cliente-expira.DomainExpansion.test -> 172.31.250.105.
-OK: renovação periódica observada após aproximadamente 58s, mantendo 172.31.250.105.
-OK: registro expirou sem DHCPRELEASE após aproximadamente 119s.
+ lab-client  Built
+Lease curto registrado: cliente-expira.DomainExpansion.test -> 172.31.250.110.
+OK: renovação periódica observada após aproximadamente 59s, mantendo 172.31.250.110.
+OK: registro expirou sem DHCPRELEASE após aproximadamente 120s.
 RESULTADO: PASS (Expiração por tempo em rede isolada)
 
 ===== Mudança real de IP, proxy e restart do dnsmasq =====
-Estado inicial: app1 DHCP=172.20.0.118 proxy_started=2026-11-26T19:39:14.374907023Z.
+Estado inicial: app1 DHCP=172.20.0.117 proxy_started=2026-11-26T20:22:03.694266498Z.
 --- app1: endereços de eth0 ---
-2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.20.0.120/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43200sec preferred_lft 43200sec
+2: eth0    inet 172.20.0.2/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.131/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43200sec preferred_lft 43200sec
 Lease de app1 observado após 4 tentativa(s).
 --- app2: endereços de eth0 ---
-2: eth0    inet 172.20.0.2/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.20.0.119/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 42953sec preferred_lft 42953sec
+2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.138/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 42909sec preferred_lft 42909sec
 Lease de app2 observado após 1 tentativa(s).
-OK: app1 recebeu 172.20.0.120 e possui arquivo de lease.
-OK: app2 recebeu 172.20.0.119 e possui arquivo de lease.
-Resultados legíveis pelos próximos testes: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/dhcp.env
-Novo lease observado: app1 172.20.0.118 -> 172.20.0.120; app2=172.20.0.119.
+OK: app1 recebeu 172.20.0.131 e possui arquivo de lease.
+OK: app2 recebeu 172.20.0.138 e possui arquivo de lease.
+Resultados legíveis pelos próximos testes: /home/aluno/rc2/state/test-results/dhcp.env
+Novo lease observado: app1 172.20.0.117 -> 172.20.0.131; app2=172.20.0.138.
+ lab-client  Built
 ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
 ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
-app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.120 resposta=172.20.0.120 registros=1
-app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.119 resposta=172.20.0.119 registros=1
+app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.131 resposta=172.20.0.131 registros=1
+app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.138 resposta=172.20.0.138 registros=1
 OK: dnsmasq responde com os IPs atuais dos dois leases.
+ lab-client  Built
 OK: http://proxy-rev:90/app1/ identificou app1.
 OK: http://proxy-rev:90/app2/ identificou app2.
 OK: http://localhost:8081/ identificou app1 publicado.
 OK: http://localhost:8082/ identificou app2 publicado.
-Prontidão do upstream observada após 5 tentativa(s).
+ lab-client  Built
+Prontidão do upstream observada após 2 tentativa(s).
 Amostra em /aleatorio/: total=20 app1=10 app2=10 falhas=0
 OK: os dois backends apareceram na amostra de balanceamento.
 OK: proxy permaneceu no mesmo processo durante a mudança de IP.
 Reiniciando somente o dnsmasq para testar persistência do estado dinâmico.
+ lab-client  Built
 ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
 ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
-app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.120 resposta=172.20.0.120 registros=1
-app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.119 resposta=172.20.0.119 registros=1
+app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.131 resposta=172.20.0.131 registros=1
+app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.138 resposta=172.20.0.138 registros=1
 OK: dnsmasq responde com os IPs atuais dos dois leases.
+ lab-client  Built
 OK: http://proxy-rev:90/app1/ identificou app1.
 OK: http://proxy-rev:90/app2/ identificou app2.
 OK: http://localhost:8081/ identificou app1 publicado.
@@ -229,20 +242,21 @@ OK: http://localhost:8082/ identificou app2 publicado.
 OK: mudança de IP e restart do dnsmasq preservaram DNS e acesso HTTP.
 RESULTADO: PASS (Mudança real de IP, proxy e restart do dnsmasq)
 
-Relatório completo: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/fase-1-20261126T193949Z.txt
+Relatório completo: /home/aluno/rc2/state/test-results/fase-1-20261126T202320Z.txt
 Falhas: 0
 
 
-######## ./scripts/lab.sh test-status
+######## [ubuntu-sim] ./scripts/lab.sh test-status
 Relatório executável de status e detalhes
-Data UTC: 2026-11-26T19:43:47Z
-Commit: d44260c
+Data UTC: 2026-11-26T20:27:22Z
+fatal: not a git repository (or any of the parent directories): .git
+Commit:
 
 ===== Configuração e sintaxe =====
 [1/4] Validando sintaxe dos scripts shell...
 OK: 34 scripts.
 [2/4] Validando sintaxe dos scripts Python sem gerar cache...
-OK: 3 scripts Python.
+OK: 4 scripts Python.
 [3/4] Validando o Compose, incluindo o perfil de testes...
 OK: docker-compose.yml.
 [4/4] Conferindo os arquivos locais de estado...
@@ -262,67 +276,69 @@ OK: recuperação voltou para READY e a falha anterior de app1 permaneceu no his
 OK: transições de status foram verificadas em runtime.
 RESULTADO: PASS (Status, detalhes, falha e recuperação)
 
-Relatório completo: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/status-20261126T194347Z.txt
+Relatório completo: /home/aluno/rc2/state/test-results/status-20261126T202722Z.txt
 Falhas: 0
 
 
-######## ./scripts/lab.sh test-bind9
+######## [ubuntu-sim] ./scripts/lab.sh test-bind9
+ lab-client  Built
 == named-checkconf dentro do container ==
 OK: configuração do BIND válida
 OK: bind9 rodando sem loop de restart (antes do teste)
 == replicação ns1 -> ns2 ==
-OK: serial SOA igual nos dois servidores (1795722228)
+OK: serial SOA igual nos dois servidores (1795724841)
 OK: ns2 publica NS: ns1.DomainExpansion.com. ns2.DomainExpansion.com.
 OK: ns1.DomainExpansion.com -> ns1=[172.20.0.100] ns2=[172.20.0.100] autoritativo
 OK: ns2.DomainExpansion.com -> ns1=[172.20.0.101] ns2=[172.20.0.101] autoritativo
-OK: app-super-fodastico-1.DomainExpansion.com -> ns1=[172.20.0.120] ns2=[172.20.0.120] autoritativo
-OK: app-super-fodastico-2.DomainExpansion.com -> ns1=[172.20.0.119] ns2=[172.20.0.119] autoritativo
+OK: app-super-fodastico-1.DomainExpansion.com -> ns1=[172.20.0.131] ns2=[172.20.0.131] autoritativo
+OK: app-super-fodastico-2.DomainExpansion.com -> ns1=[172.20.0.138] ns2=[172.20.0.138] autoritativo
 OK: sem registros simulados (app-hyper-fodastico-* não existe)
-OK: PTR 172.20.0.120 -> app-super-fodastico-1.DomainExpansion.com. via ns2
-OK: novo lease bindprobe-24807.DomainExpansion.com=172.20.0.127 apareceu no ns1 em 0s e no ns2 em 9s
-OK: após DHCPRELEASE bindprobe-24807.DomainExpansion.com sumiu do ns1 e do ns2 em 9s
+OK: PTR 172.20.0.131 -> app-super-fodastico-1.DomainExpansion.com. via ns2
+OK: novo lease bindprobe-2216.DomainExpansion.com=172.20.0.146 apareceu no ns1 em 0s e no ns2 em 5s
+OK: após DHCPRELEASE bindprobe-2216.DomainExpansion.com sumiu do ns1 e do ns2 em 9s
 OK: BIND9 secundário consistente com o dnsmasq.
 == restart do BIND9 ==
 OK: bind9 rodando sem loop de restart (após restart)
-serial ns1=1795722230 ns2=1795722230 app1@ns2=172.20.0.120
+serial ns1=1795724843 ns2=1795724843 app1@ns2=172.20.0.131
 OK: ns2 responde a zona após restart
 
 
-######## ./scripts/lab.sh test-mdns
+######## [ubuntu-sim] ./scripts/lab.sh test-mdns
+ lab-client  Built
 == 1. descoberta com tudo no ar ==
-  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
-  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
-OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
-OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
-OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
-OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.2:90
-OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.2
-OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app2</h1>
+  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.2:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.2
+OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app1</h1>
+OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.3:90
+OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.3
+OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app2</h1>
 == 2. desaparecimento: app2 parado ==
-  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
-OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
-OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
-OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.2:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.2
+OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app1</h1>
 OK: app-super-fodastico-2 não é mais anunciado (serviço parado)
 == 3. recuperação: app2 de volta ==
-app2 voltou a anunciar por mDNS em 9s (estado=READY)
-  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
-  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
-OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
-OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
-OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
-OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.2:90
-OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.2
-OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app2</h1>
+app2 voltou a anunciar por mDNS em 6s (estado=READY)
+  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.138:90 "lab=redes-de-computadores-2" "path=/"
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.2:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.2
+OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app1</h1>
+OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.138:90
+OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.138
+OK: GET http://172.20.0.138:90/ (descoberto via mDNS) contém <h1>app2</h1>
 == 4. independência: ns1 (dnsmasq) e ns2 (bind9) parados ==
-  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
-  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
-OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
-OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
-OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
-OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.2:90
-OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.2
-OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app2</h1>
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
+  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.2:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.2
+OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app1</h1>
+OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.3:90
+OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.3
+OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app2</h1>
 OK: ns1 e ns2 religados
 == 5. outro segmento: cliente na lan-simulada, via refletor mDNS ==
 -- 5a. sem refletor: o multicast não atravessa de uma rede para a outra
@@ -330,229 +346,141 @@ OK: app-super-fodastico-1 não é mais anunciado (serviço parado)
 OK: app-super-fodastico-2 não é mais anunciado (serviço parado)
 OK: sem refletor, a lan-simulada não vê os apps
 -- 5b. com refletor: descoberta e resolução atravessam
-  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.120:90 "lab=redes-de-computadores-2" "path=/"
-  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.119:90 "lab=redes-de-computadores-2" "path=/"
-OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.120:90
-OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.120
-OK: GET pulado: 172.20.0.120 não é roteável a partir deste segmento (só descoberta)
-OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.119:90
-OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.119
-OK: GET pulado: 172.20.0.119 não é roteável a partir deste segmento (só descoberta)
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.131:90 "lab=redes-de-computadores-2" "path=/"
+  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.138:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.131:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.131
+OK: GET pulado: 172.20.0.131 não é roteável a partir deste segmento (só descoberta)
+OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.138:90
+OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.138
+OK: GET pulado: 172.20.0.138 não é roteável a partir deste segmento (só descoberta)
 
 
-######## ./scripts/lab.sh test-mdns-proxy
+######## [ubuntu-sim] ./scripts/lab.sh test-mdns-proxy
+ proxy-rev  Built
 
 == A. resolver do Nginx apontado para 224.0.0.251:5353 ==
   resposta: 502
-  error.log: 2026/11/26 19:46:17 [error] 12#12: *1 app-super-fodastico-1.local could not be resolved (110: Operation timed out), client: 127.0.0.1, server: , request: "GET / HTTP/1.1", host: "127.0.0.1:90"
+  error.log: 2026/11/26 20:29:45 [error] 12#12: *1 app-super-fodastico-1.local could not be resolved (110: Operation timed out), client: 127.0.0.1, server: , request: "GET / HTTP/1.1", host: "127.0.0.1:90"
 OK: o resolver do Nginx não resolve .local (502)
 == B. getaddrinfo via NSS (nss-mdns + Avahi) no mesmo container ==
-  getent: 172.20.0.120    app-super-fodastico-1.local
+  getent: 172.20.0.131    app-super-fodastico-1.local
 OK: NSS resolve app-super-fodastico-1.local por multicast
 == C. upstream estático com nome .local ==
 OK: proxy estático em .local respondeu app1
 == D. mesmo upstream, mas o app1 está parado quando o Nginx sobe ==
-  running=false; log: 2026/11/26 19:46:28 [emerg] 1#1: host not found in upstream "app-super-fodastico-1.local:90" in /etc/nginx/conf.d/default.conf:5
+  running=false; log: 2026/11/26 20:29:55 [emerg] 1#1: host not found in upstream "app-super-fodastico-1.local:90" in /etc/nginx/conf.d/default.conf:5
 OK: sem o nome .local no start, o Nginx não sobe (resolução só no carregamento)
 Falhas: 0
 
 
-######## ./scripts/lab.sh test-falhas
+######## [ubuntu-sim] ./scripts/lab.sh test-falhas
+ lab-client  Built
 == 0. linha de base ==
-  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001069
-  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000874
-  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.001001
-  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000939
-  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.001041
-  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.001016
-  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000863,duracao_s:0.21
-  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795723244/1795723244)
+  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001074
+  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000866
+  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000929
+  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000882
+  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.000857
+  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000918
+  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.001374,duracao_s:0.20
+  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795724958/1795724958)
 == 1. ns1 (dnsmasq) parado ==
   [PASS] dig @ns1 — esperado: sem resposta | observado: TIMEOUT
-  [PASS] dig @ns2 app1 — esperado: autoritativo, mesmo IP da base | observado: NOERROR:aa:172.20.0.123
-  [PASS] http /app1 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.005944
-  [PASS] http /app2 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.005901
-  [PASS] http /ns1_app1 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.005084
-  [PASS] http /ns1_app2 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.004756
-  [PASS] http /ns2_app1 (resolve pelo ns2) — esperado: 200 do app certo | observado: 200:app1:0.001092
-  [PASS] http /ns2_app2 (resolve pelo ns2) — esperado: 200 do app certo | observado: 200:app2:0.000955
-  [PASS] balanceamento /aleatorio/ — esperado: continua (upstream mantém os IPs já resolvidos) | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000914,duracao_s:0.21
+  [PASS] dig @ns2 app1 — esperado: autoritativo, mesmo IP da base | observado: NOERROR:aa:172.20.0.131
+  [PASS] http /app1 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.006020
+  [PASS] http /app2 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.005674
+  [PASS] http /ns1_app1 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.006094
+  [PASS] http /ns1_app2 (resolve pelo ns1) — esperado: falha (502) | observado: 502:?:5.006063
+  [PASS] http /ns2_app1 (resolve pelo ns2) — esperado: 200 do app certo | observado: 200:app1:0.001209
+  [PASS] http /ns2_app2 (resolve pelo ns2) — esperado: 200 do app certo | observado: 200:app2:0.001065
+  [PASS] balanceamento /aleatorio/ — esperado: continua (upstream mantém os IPs já resolvidos) | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.001004,duracao_s:0.20
   [PASS] status dnsmasq — esperado: DOWN | observado: DOWN
   [PASS] status bind9 — esperado: READY (serve a cópia) | observado: READY
   [PASS] status proxy — esperado: DEGRADED (rotas /ns2/ vivas) | observado: DEGRADED
-  recuperação: GLOBAL READY em 7s
-  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001080
-  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000900
-  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000886
-  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.001751
-  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.001033
-  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000823
-  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000882,duracao_s:0.20
-  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795723890/1795723890)
+  recuperação: GLOBAL READY em 6s
+  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.000967
+  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000894
+  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000925
+  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000912
+  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.000809
+  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000807
+  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000907,duracao_s:0.20
+  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795725158/1795725158)
 == 2. ns2 (bind9) parado ==
   [PASS] dig @ns2 — esperado: sem resposta | observado: TIMEOUT
-  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001177
-  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000897
-  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000908
-  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000939
-  [PASS] http /ns2_app1 — esperado: falha (502) | observado: 502:?:5.004072
-  [PASS] http /ns2_app2 — esperado: falha (502) | observado: 502:?:5.005709
-  [PASS] balanceamento — esperado: intacto | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.001087,duracao_s:0.21
+  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001175
+  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000951
+  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000859
+  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000884
+  [PASS] http /ns2_app1 — esperado: falha (502) | observado: 502:?:5.004189
+  [PASS] http /ns2_app2 — esperado: falha (502) | observado: 502:?:5.005898
+  [PASS] balanceamento — esperado: intacto | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.001002,duracao_s:0.20
   [PASS] status core/global — esperado: READY/DEGRADED | observado: READY/DEGRADED
   recuperação: GLOBAL READY em 6s
-  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.000993
-  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000825
-  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000973
-  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000942
-  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.001075
-  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000978
-  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000892,duracao_s:0.20
-  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795723890/1795723890)
+  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001079
+  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000885
+  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000964
+  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000927
+  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.000893
+  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000847
+  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000902,duracao_s:0.20
+  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795725158/1795725158)
 == 3. backend app1 parado ==
-  remoção do app1 chegou ao ns2 em 4s
+  remoção do app1 chegou ao ns2 em 2s
   [PASS] dig @ns1 app1 (DHCPRELEASE no stop) — esperado: NXDOMAIN: nome removido | observado: NXDOMAIN:aa:
   [PASS] dig @ns2 app1 (AXFR da remoção) — esperado: NXDOMAIN | observado: NXDOMAIN:aa:
-  [PASS] http /app1 — esperado: falha | observado: 502:?:0.000846
-  [PASS] http /ns1_app1 — esperado: falha | observado: 502:?:0.000757
-  [PASS] http /ns2_app1 — esperado: falha | observado: 502:?:0.000805
-  [PASS] http /app2 — esperado: 200 do app2 | observado: 200:app2:0.000982
-  [PASS] http /ns1_app2 — esperado: 200 do app2 | observado: 200:app2:0.001047
-  [PASS] http /ns2_app2 — esperado: 200 do app2 | observado: 200:app2:0.000892
-  [PASS] balanceamento — esperado: só app2, 0 falhas (failover do Nginx) | observado: total:20,app1:0,app2:20,falhas:0,max_s:0.000799,duracao_s:0.21
-  [PASS] pior latência da amostra — esperado: ≤ 3 s (proxy_connect_timeout 2s) | observado: 0.000799s
+  [PASS] http /app1 — esperado: falha | observado: 502:?:0.000796
+  [PASS] http /ns1_app1 — esperado: falha | observado: 502:?:0.000698
+  [PASS] http /ns2_app1 — esperado: falha | observado: 502:?:0.000756
+  [PASS] http /app2 — esperado: 200 do app2 | observado: 200:app2:0.000937
+  [PASS] http /ns1_app2 — esperado: 200 do app2 | observado: 200:app2:0.000899
+  [PASS] http /ns2_app2 — esperado: 200 do app2 | observado: 200:app2:0.000924
+  [PASS] balanceamento — esperado: só app2, 0 falhas (failover do Nginx) | observado: total:20,app1:0,app2:20,falhas:0,max_s:0.000844,duracao_s:0.21
+  [PASS] pior latência da amostra — esperado: ≤ 3 s (proxy_connect_timeout 2s) | observado: 0.000844s
   [PASS] status proxy — esperado: DEGRADED | observado: DEGRADED
-  app1 voltou ao balanceamento em 66s
-  lease do app1: 172.20.0.123 -> 172.20.0.123 (o Docker gera outro MAC a cada start)
-  [PASS] ns1 aponta para o IP atual da interface — esperado: 172.20.0.123 | observado: 172.20.0.123
-  [PASS] ns2 acompanhou (AXFR) — esperado: 172.20.0.123 | observado: 172.20.0.123
-  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.000992
-  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000996
-  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000982
-  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000901
-  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.000923
-  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000814
-  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000865,duracao_s:0.20
-  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795723892/1795723892)
+  app1 voltou ao balanceamento em 22s
+  lease do app1: 172.20.0.131 -> 172.20.0.131 (o Docker gera outro MAC a cada start)
+  [PASS] ns1 aponta para o IP atual da interface — esperado: 172.20.0.131 | observado: 172.20.0.131
+  [PASS] ns2 acompanhou (AXFR) — esperado: 172.20.0.131 | observado: 172.20.0.131
+  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001065
+  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000865
+  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000991
+  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000931
+  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.001043
+  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000924
+  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000881,duracao_s:0.20
+  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795725160/1795725160)
 == 4. restart total (lab.sh restart, state/ preservado) ==
-  restart: GLOBAL READY em 35s; IPs 172.20.0.123,172.20.0.115 -> 172.20.0.123,172.20.0.115; leases 2 -> 2 (órfãos: 0)
+  restart: GLOBAL READY em 35s; IPs 172.20.0.131,172.20.0.138 -> 172.20.0.131,172.20.0.138; leases 2 -> 2 (órfãos: 0)
   [PASS] leases órfãos após o restart — esperado: 0 (DHCPRELEASE no stop) | observado: 0
-  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001087
-  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000813
-  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.001043
-  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000922
-  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.000968
-  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000947
-  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000841,duracao_s:0.21
-  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795724043/1795724043)
+  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.000993
+  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000868
+  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000828
+  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000951
+  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.001093
+  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000932
+  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000851,duracao_s:0.20
+  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795725263/1795725263)
 == 5. subida limpa (sem state/dnsmasq e state/bind9) ==
-  subida limpa: GLOBAL READY em 23s; IPs 172.20.0.119,172.20.0.127; leases 2 (órfãos: 0)
-  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001174
-  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000944
-  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000978
-  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000923
-  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.001076
-  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.001122
-  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.001281,duracao_s:0.21
-  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795724080/1795724080)
+  subida limpa: GLOBAL READY em 24s; IPs 172.20.0.123,172.20.0.149; leases 2 (órfãos: 0)
+  [PASS] http /app1 — esperado: 200 do app certo | observado: 200:app1:0.001011
+  [PASS] http /app2 — esperado: 200 do app certo | observado: 200:app2:0.000873
+  [PASS] http /ns1_app1 — esperado: 200 do app certo | observado: 200:app1:0.000975
+  [PASS] http /ns1_app2 — esperado: 200 do app certo | observado: 200:app2:0.000899
+  [PASS] http /ns2_app1 — esperado: 200 do app certo | observado: 200:app1:0.001022
+  [PASS] http /ns2_app2 — esperado: 200 do app certo | observado: 200:app2:0.000971
+  [PASS] balanceamento — esperado: os dois apps, 0 falhas | observado: total:20,app1:10,app2:10,falhas:0,max_s:0.000844,duracao_s:0.20
+  [PASS] serial ns1 = ns2 — esperado: iguais | observado: iguais (1795725300/1795725300)
 
-restart  READY_s=35  IPs=172.20.0.123,172.20.0.115->172.20.0.123,172.20.0.115  leases=2->2  orfaos=0
-limpa    READY_s=23  IPs=172.20.0.119,172.20.0.127                             leases=2     orfaos=0
-Resumo: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/falhas-resumo.tsv
+restart READY_s=35 IPs=172.20.0.131,172.20.0.138->172.20.0.131,172.20.0.138 leases=2->2 orfaos=0
+limpa READY_s=24 IPs=172.20.0.123,172.20.0.149 leases=2 orfaos=0
+Resumo: /home/aluno/rc2/state/test-results/falhas-resumo.tsv
 Falhas: 0
 
 
-######## esperado x observado (state/test-results/falhas-resumo.tsv)
-cenario	verificacao	esperado	observado	resultado
-base	http /app1	200 do app certo	200:app1:0.001069	PASS
-base	http /app2	200 do app certo	200:app2:0.000874	PASS
-base	http /ns1_app1	200 do app certo	200:app1:0.001001	PASS
-base	http /ns1_app2	200 do app certo	200:app2:0.000939	PASS
-base	http /ns2_app1	200 do app certo	200:app1:0.001041	PASS
-base	http /ns2_app2	200 do app certo	200:app2:0.001016	PASS
-base	balanceamento	os dois apps, 0 falhas	total:20,app1:10,app2:10,falhas:0,max_s:0.000863,duracao_s:0.21	PASS
-base	serial ns1 = ns2	iguais	iguais (1795723244/1795723244)	PASS
-ns1-parado	dig @ns1	sem resposta	TIMEOUT	PASS
-ns1-parado	dig @ns2 app1	autoritativo, mesmo IP da base	NOERROR:aa:172.20.0.123	PASS
-ns1-parado	http /app1 (resolve pelo ns1)	falha (502)	502:?:5.005944	PASS
-ns1-parado	http /app2 (resolve pelo ns1)	falha (502)	502:?:5.005901	PASS
-ns1-parado	http /ns1_app1 (resolve pelo ns1)	falha (502)	502:?:5.005084	PASS
-ns1-parado	http /ns1_app2 (resolve pelo ns1)	falha (502)	502:?:5.004756	PASS
-ns1-parado	http /ns2_app1 (resolve pelo ns2)	200 do app certo	200:app1:0.001092	PASS
-ns1-parado	http /ns2_app2 (resolve pelo ns2)	200 do app certo	200:app2:0.000955	PASS
-ns1-parado	balanceamento /aleatorio/	continua (upstream mantém os IPs já resolvidos)	total:20,app1:10,app2:10,falhas:0,max_s:0.000914,duracao_s:0.21	PASS
-ns1-parado	status dnsmasq	DOWN	DOWN	PASS
-ns1-parado	status bind9	READY (serve a cópia)	READY	PASS
-ns1-parado	status proxy	DEGRADED (rotas /ns2/ vivas)	DEGRADED	PASS
-ns1-recuperado	http /app1	200 do app certo	200:app1:0.001080	PASS
-ns1-recuperado	http /app2	200 do app certo	200:app2:0.000900	PASS
-ns1-recuperado	http /ns1_app1	200 do app certo	200:app1:0.000886	PASS
-ns1-recuperado	http /ns1_app2	200 do app certo	200:app2:0.001751	PASS
-ns1-recuperado	http /ns2_app1	200 do app certo	200:app1:0.001033	PASS
-ns1-recuperado	http /ns2_app2	200 do app certo	200:app2:0.000823	PASS
-ns1-recuperado	balanceamento	os dois apps, 0 falhas	total:20,app1:10,app2:10,falhas:0,max_s:0.000882,duracao_s:0.20	PASS
-ns1-recuperado	serial ns1 = ns2	iguais	iguais (1795723890/1795723890)	PASS
-ns2-parado	dig @ns2	sem resposta	TIMEOUT	PASS
-ns2-parado	http /app1	200 do app certo	200:app1:0.001177	PASS
-ns2-parado	http /app2	200 do app certo	200:app2:0.000897	PASS
-ns2-parado	http /ns1_app1	200 do app certo	200:app1:0.000908	PASS
-ns2-parado	http /ns1_app2	200 do app certo	200:app2:0.000939	PASS
-ns2-parado	http /ns2_app1	falha (502)	502:?:5.004072	PASS
-ns2-parado	http /ns2_app2	falha (502)	502:?:5.005709	PASS
-ns2-parado	balanceamento	intacto	total:20,app1:10,app2:10,falhas:0,max_s:0.001087,duracao_s:0.21	PASS
-ns2-parado	status core/global	READY/DEGRADED	READY/DEGRADED	PASS
-ns2-recuperado	http /app1	200 do app certo	200:app1:0.000993	PASS
-ns2-recuperado	http /app2	200 do app certo	200:app2:0.000825	PASS
-ns2-recuperado	http /ns1_app1	200 do app certo	200:app1:0.000973	PASS
-ns2-recuperado	http /ns1_app2	200 do app certo	200:app2:0.000942	PASS
-ns2-recuperado	http /ns2_app1	200 do app certo	200:app1:0.001075	PASS
-ns2-recuperado	http /ns2_app2	200 do app certo	200:app2:0.000978	PASS
-ns2-recuperado	balanceamento	os dois apps, 0 falhas	total:20,app1:10,app2:10,falhas:0,max_s:0.000892,duracao_s:0.20	PASS
-ns2-recuperado	serial ns1 = ns2	iguais	iguais (1795723890/1795723890)	PASS
-app1-parado	dig @ns1 app1 (DHCPRELEASE no stop)	NXDOMAIN: nome removido	NXDOMAIN:aa:	PASS
-app1-parado	dig @ns2 app1 (AXFR da remoção)	NXDOMAIN	NXDOMAIN:aa:	PASS
-app1-parado	http /app1	falha	502:?:0.000846	PASS
-app1-parado	http /ns1_app1	falha	502:?:0.000757	PASS
-app1-parado	http /ns2_app1	falha	502:?:0.000805	PASS
-app1-parado	http /app2	200 do app2	200:app2:0.000982	PASS
-app1-parado	http /ns1_app2	200 do app2	200:app2:0.001047	PASS
-app1-parado	http /ns2_app2	200 do app2	200:app2:0.000892	PASS
-app1-parado	balanceamento	só app2, 0 falhas (failover do Nginx)	total:20,app1:0,app2:20,falhas:0,max_s:0.000799,duracao_s:0.21	PASS
-app1-parado	pior latência da amostra	≤ 3 s (proxy_connect_timeout 2s)	0.000799s	PASS
-app1-parado	status proxy	DEGRADED	DEGRADED	PASS
-lease-app1	ns1 aponta para o IP atual da interface	172.20.0.123	172.20.0.123	PASS
-lease-app1	ns2 acompanhou (AXFR)	172.20.0.123	172.20.0.123	PASS
-app1-recuperado	http /app1	200 do app certo	200:app1:0.000992	PASS
-app1-recuperado	http /app2	200 do app certo	200:app2:0.000996	PASS
-app1-recuperado	http /ns1_app1	200 do app certo	200:app1:0.000982	PASS
-app1-recuperado	http /ns1_app2	200 do app certo	200:app2:0.000901	PASS
-app1-recuperado	http /ns2_app1	200 do app certo	200:app1:0.000923	PASS
-app1-recuperado	http /ns2_app2	200 do app certo	200:app2:0.000814	PASS
-app1-recuperado	balanceamento	os dois apps, 0 falhas	total:20,app1:10,app2:10,falhas:0,max_s:0.000865,duracao_s:0.20	PASS
-app1-recuperado	serial ns1 = ns2	iguais	iguais (1795723892/1795723892)	PASS
-restart-total	leases órfãos após o restart	0 (DHCPRELEASE no stop)	0	PASS
-restart-total	http /app1	200 do app certo	200:app1:0.001087	PASS
-restart-total	http /app2	200 do app certo	200:app2:0.000813	PASS
-restart-total	http /ns1_app1	200 do app certo	200:app1:0.001043	PASS
-restart-total	http /ns1_app2	200 do app certo	200:app2:0.000922	PASS
-restart-total	http /ns2_app1	200 do app certo	200:app1:0.000968	PASS
-restart-total	http /ns2_app2	200 do app certo	200:app2:0.000947	PASS
-restart-total	balanceamento	os dois apps, 0 falhas	total:20,app1:10,app2:10,falhas:0,max_s:0.000841,duracao_s:0.21	PASS
-restart-total	serial ns1 = ns2	iguais	iguais (1795724043/1795724043)	PASS
-subida-limpa	http /app1	200 do app certo	200:app1:0.001174	PASS
-subida-limpa	http /app2	200 do app certo	200:app2:0.000944	PASS
-subida-limpa	http /ns1_app1	200 do app certo	200:app1:0.000978	PASS
-subida-limpa	http /ns1_app2	200 do app certo	200:app2:0.000923	PASS
-subida-limpa	http /ns2_app1	200 do app certo	200:app1:0.001076	PASS
-subida-limpa	http /ns2_app2	200 do app certo	200:app2:0.001122	PASS
-subida-limpa	balanceamento	os dois apps, 0 falhas	total:20,app1:10,app2:10,falhas:0,max_s:0.001281,duracao_s:0.21	PASS
-subida-limpa	serial ns1 = ns2	iguais	iguais (1795724080/1795724080)	PASS
-
-######## restart x subida limpa
-restart	READY_s=35	IPs=172.20.0.123,172.20.0.115->172.20.0.123,172.20.0.115	leases=2->2	orfaos=0
-limpa	READY_s=23	IPs=172.20.0.119,172.20.0.127	leases=2	orfaos=0
-
-######## ./scripts/lab.sh status
-GLOBAL: READY  CORE: READY  CHECKED_AT: 2026-11-26T20:15:08.777976+00:00
+######## [ubuntu-sim] ./scripts/lab.sh status
+GLOBAL: READY  CORE: READY  CHECKED_AT: 2026-11-26T20:35:27.914650+00:00
 SERVICE      PROCESS       RESTARTS  STATE      DETAIL
 app1         running       0         READY
 app2         running       0         READY

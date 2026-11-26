@@ -24,7 +24,21 @@ A topologia inicial está em [docs/topologia-fase-0.md](docs/topologia-fase-0.md
 - Docker Compose v2;
 - permissão para acessar o daemon do Docker;
 - Python 3 no host para o agregador de status;
-- portas 8080, 8081 e 8082 livres no host.
+- portas 8080, 8081 e 8082 livres no host;
+- sub-redes `172.20.0.0/16`, `172.31.250.0/24` e `172.31.251.0/24` sem uso na máquina;
+- internet no primeiro `up` (imagens do Docker Hub e pacotes `apt` dos builds).
+
+No host não é preciso `curl`, `dig` nem `column`: essas ferramentas ficam dentro da imagem de testes.
+
+### Numa máquina nova (ex.: laboratório 3-4, Ubuntu)
+
+```sh
+./scripts/lab.sh doctor   # confere Docker, Compose v2, portas, sub-redes, disco e Python
+```
+
+Se o `doctor` acusar falta do Docker no Ubuntu: `sudo apt install docker.io docker-compose-v2`. Para usar sem `sudo`, o usuário precisa estar no grupo `docker` (`sudo usermod -aG docker $USER`, depois sair e entrar de novo). O antigo `docker-compose` v1 (com hífen) não serve.
+
+Validado numa simulação de Ubuntu 24.04.5 limpo, com Docker 29.1.3 e Compose 2.40.3 dos repositórios do Ubuntu, usuário comum de uid 1001 e sem `curl` no host. Detalhes em [docs/relatorio-portabilidade.md](docs/relatorio-portabilidade.md).
 
 ## Subir e testar
 
