@@ -15,8 +15,12 @@ services:
   bind9:
     hostname: ns2
     image: ubuntu/bind9:latest
-    environment:
-      - BIND9_USER=root
+    # O named descarta CAP_DAC_OVERRIDE mesmo com -u root, então não conseguia
+    # gravar em state/bind9 (dono uid 1000 no host) e abortava com
+    # "directory '/var/cache/bind' is not writable" -> loop de restart.
+    # Solução: rodar como o usuário padrão "bind" e, ainda como root do
+    # container, abrir o diretório de estado antes de iniciar o daemon.
+    entrypoint: ["/bin/sh", "-c", "chmod 0777 /var/cache/bind && exec docker-entrypoint.sh"]
     volumes:
       - ./bind9/named.conf.local:/etc/bind/named.conf.local:ro
       - ./bind9/named.conf.options:/etc/bind/named.conf.options:ro
@@ -81,6 +85,9 @@ services:
       - ./app1/logs/:/etc/nginx/logs:rw
       - ./app1/static/:/var/www/html/:ro
       - ./shared/static:/var/www/html/shared:ro
+      # mDNS: anúncio de app-super-fodastico-1.local e do serviço _http._tcp.
+      - ./mdns/avahi-daemon.conf:/etc/avahi/avahi-daemon.conf:ro
+      - ./mdns/http.service:/etc/avahi/services/http.service:ro
     command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - dnsmasq
@@ -106,6 +113,9 @@ services:
       - ./app2/logs/:/etc/nginx/logs:rw
       - ./app2/static/:/var/www/html/:ro
       - ./shared/static:/var/www/html/shared:ro
+      # mDNS: anúncio de app-super-fodastico-2.local e do serviço _http._tcp.
+      - ./mdns/avahi-daemon.conf:/etc/avahi/avahi-daemon.conf:ro
+      - ./mdns/http.service:/etc/avahi/services/http.service:ro
     command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - dnsmasq
@@ -131,6 +141,7 @@ services:
       PROXY_URL: http://proxy-rev:90
       APP1_NAME: app-super-fodastico-1.DomainExpansion.com
       APP2_NAME: app-super-fodastico-2.DomainExpansion.com
+      DNS2: 172.20.0.101
     networks:
       - rede-do-balacobaco
 

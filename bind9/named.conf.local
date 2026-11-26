@@ -1,9 +1,31 @@
+// BIND9 (ns2) como SECUNDÁRIO das zonas autoritativas do dnsmasq (ns1).
+//
+// Fluxo: DHCP -> lease no dnsmasq -> registro A na zona autoritativa do ns1
+//        -> serial SOA muda -> ns2 percebe no refresh -> AXFR -> responde igual.
+//
+// O dnsmasq NÃO envia DNS NOTIFY. Sem ele, o BIND só reconsulta o SOA no
+// intervalo "refresh" anunciado pelo ns1 (1200 s) e ainda aplica um piso
+// padrão de 300 s (min-refresh-time). Por isso o refresh é limitado aqui
+// a no máximo 10 s: a convergência ns1 -> ns2 fica em segundos.
+
 zone "DomainExpansion.com" {
     type secondary;
-
+    primaries { 172.20.0.100; };
     file "/var/cache/bind/db.DomainExpansion.com";
+    masterfile-format text;     // zona transferida legível com cat
+    min-refresh-time 5;
+    max-refresh-time 10;
+    min-retry-time 5;
+    max-retry-time 10;
+};
 
-    primaries {
-        172.20.0.100;
-    };
+// Zona reversa (PTR) da sub-rede 172.20.0.0/16.
+// O dnsmasq 2.80 RESPONDE PTR com autoridade, mas não serve AXFR da zona
+// reversa (a transferência fica pendurada até timeout — testado). Então o
+// ns2 não pode ser secundário dela: encaminha as consultas PTR ao ns1.
+// Resultado: PTR funciona pelo ns2, porém sem a flag aa (não autoritativo).
+zone "20.172.in-addr.arpa" {
+    type forward;
+    forward only;
+    forwarders { 172.20.0.100; };
 };

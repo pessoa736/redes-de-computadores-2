@@ -1,23 +1,28 @@
 options {
     directory "/var/cache/bind";
     listen-on { any; };
+    listen-on-v6 { none; };
 
     allow-query {
         localhost;
         172.20.0.0/16;
     };
 
+    // Resolver para os clientes do lab; as zonas secundárias continuam
+    // sendo respondidas com autoridade (flag aa).
     recursion yes;
-
     allow-recursion {
         localhost;
         172.20.0.0/16;
     };
-
     forwarders {
         8.8.8.8;
         1.1.1.1;
     };
+
+    // ns2 é o fim da cadeia: não repassa a zona nem notifica ninguém.
+    allow-transfer { none; };
+    notify no;
 
     dnssec-validation no;
 };

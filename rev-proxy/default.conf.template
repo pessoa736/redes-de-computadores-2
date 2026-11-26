@@ -64,13 +64,14 @@ server
         proxy_pass http://$svc.DomainExpansion.com:90/$resto$is_args$args;
     }
 
-    location ~ ^/ns2/(?<ini>[^/]*?)super(?<fim>[^/]*)/?(?<resto>.*)$
+    # Mesmo serviço, resolvido pelo BIND9 (ns2, secundário da zona do ns1).
+    location ~ ^/ns2/(?<svc>[^/]+)/?(?<resto>.*)$
     {
         resolver 172.20.0.101 valid=5s ipv6=off;
 
         proxy_set_header X-DNS-Server "ns2 (172.20.0.101)";
         add_header X-DNS-Server "ns2 (172.20.0.101)" always;
 
-        proxy_pass http://${ini}hyper${fim}.DomainExpansion.com:90/$resto$is_args$args;
+        proxy_pass http://$svc.DomainExpansion.com:90/$resto$is_args$args;
     }
 }
