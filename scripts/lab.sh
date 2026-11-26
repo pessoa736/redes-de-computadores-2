@@ -8,6 +8,8 @@ usage() {
     cat <<'EOF'
 Uso: ./scripts/lab.sh <comando> [argumentos]
 
+  doctor    Confere se esta máquina roda o lab (Docker, Compose v2, portas,
+            sub-redes, disco). Rode primeiro em uma máquina nova (ex.: lab3-4).
   prepare   Cria diretórios e arquivos locais de estado.
   up        Prepara o estado, constrói as imagens e sobe o laboratório.
   down      Para e remove os containers, preservando volumes e state/.
@@ -48,6 +50,9 @@ EOF
 }
 
 case "${1:-}" in
+    doctor)
+        exec python3 "$ROOT/scripts/doctor.py"
+        ;;
     prepare)
         prepare
         ;;
@@ -59,7 +64,7 @@ case "${1:-}" in
         ;;
     down)
         require_docker
-        "${COMPOSE[@]}" --profile test down --remove-orphans
+        "${COMPOSE[@]}" --profile test --profile lan-sim down --remove-orphans
         ;;
     restart)
         prepare
@@ -75,7 +80,7 @@ case "${1:-}" in
         ;;
     reset)
         require_docker
-        "${COMPOSE[@]}" --profile test down -v --remove-orphans
+        "${COMPOSE[@]}" --profile test --profile lan-sim down -v --remove-orphans
         rm -rf -- \
             "$ROOT/state/dnsmasq" \
             "$ROOT/state/bind9" \

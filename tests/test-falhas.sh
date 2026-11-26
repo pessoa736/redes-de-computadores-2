@@ -161,8 +161,12 @@ check app1-parado "status proxy" DEGRADED "$(lab_state 'd["services"]["proxy-rev
 "${COMPOSE[@]}" start app1 >/dev/null 2>&1
 t0=$(date +%s)
 for _ in $(seq 1 60); do
-    curl -s --max-time 3 http://localhost:8080/aleatorio/ http://localhost:8080/aleatorio/ \
-        | grep -q '<h1>app1</h1>' && break
+    python3 -c 'import sys, urllib.request
+bodies = []
+for _ in range(2):
+    try: bodies.append(urllib.request.urlopen("http://localhost:8080/aleatorio/", timeout=3).read().decode())
+    except Exception: pass
+sys.exit(0 if any("<h1>app1</h1>" in b for b in bodies) else 1)' && break
     sleep 1
 done
 echo "  app1 voltou ao balanceamento em $(( $(date +%s) - t0 ))s"
@@ -204,7 +208,7 @@ printf 'limpa\tREADY_s=%s\tIPs=%s\tleases=%s\torfaos=%s\n' "$ct" \
 probe "$OUT/falhas-5-limpa.txt"; expect_all_ok subida-limpa "$OUT/falhas-5-limpa.txt"
 
 echo
-column -t -s $'\t' "$OUT/falhas-4-5-comparacao.tsv"
+tr '\t' ' ' < "$OUT/falhas-4-5-comparacao.tsv"
 echo "Resumo: $SUMMARY"
 echo "Falhas: $fail"
 exit "$fail"

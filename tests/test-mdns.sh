@@ -34,8 +34,10 @@ echo "== 3. recuperação: app2 de volta =="
 # Espera ativa pelo próprio status mDNS do app2 em vez de um sleep fixo.
 t0=$(date +%s)
 for _ in $(seq 1 30); do
-    state=$(curl -fs --max-time 4 http://localhost:8082/status 2>/dev/null \
-        | python3 -c 'import json,sys; print(json.load(sys.stdin)["checks"]["mdns"]["state"])' 2>/dev/null || true)
+    # python3 em vez de curl: o host (ex.: Ubuntu do lab) pode não ter curl.
+    state=$(python3 -c 'import json, urllib.request
+print(json.load(urllib.request.urlopen("http://localhost:8082/status", timeout=4))["checks"]["mdns"]["state"])' \
+        2>/dev/null || true)
     [ "$state" = READY ] && break
     sleep 2
 done

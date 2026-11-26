@@ -1,3 +1,6 @@
+# Nome fixo: o projeto é o mesmo em qualquer pasta clonada (ex.: máquinas do lab).
+name: redes-de-computadores-2
+
 services:
   dnsmasq:
     hostname: ns1
