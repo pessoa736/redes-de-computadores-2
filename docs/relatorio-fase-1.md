@@ -72,6 +72,8 @@ Na rede isolada, o dnsmasq anunciou lease de 2 minutos e T1 de 1 minuto. Um novo
 
 Na execução final, a renovação apareceu aproximadamente 47 segundos depois do início da espera, manteve `172.30.0.109` e não alterou o nome.
 
+> Nota (2026-11-26): a rede isolada deste teste passou de `172.30.0.0/24` para `172.31.250.0/24`, porque outro projeto no mesmo host já usa `172.30.0.0/24` e o `docker network create` falhava com `Pool overlaps`.
+
 ### 4. Substituição de IP e DELETE atrasado
 
 Um cliente C recebeu outro IP usando o mesmo hostname de A, enquanto A continuava ativo. O DNS passou a responder somente pelo endereço de C.

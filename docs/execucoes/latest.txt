@@ -1,10 +1,161 @@
-Relatório executável de status e detalhes
-Data UTC: 2026-11-20T04:32:12Z
-Commit: 118de5e
+Relatório executável — Fases 2 (BIND9) e 3 (mDNS) + regressão
+Data UTC: 2026-11-26T19:03:30Z
+Base: subida limpa com ./scripts/lab.sh reset
+
+
+######## ./scripts/lab.sh test
+Relatório executável da Fase 0
+Data UTC: 2026-11-26T19:00:22Z
+Commit: ebcfbfa
+Diretório: /home/davi/Documents/GitHub/redes-de-computadores-2
+
 
 ===== Configuração e sintaxe =====
 [1/4] Validando sintaxe dos scripts shell...
-OK: 27 scripts.
+OK: 31 scripts.
+[2/4] Validando sintaxe dos scripts Python sem gerar cache...
+OK: 3 scripts Python.
+[3/4] Validando o Compose, incluindo o perfil de testes...
+OK: docker-compose.yml.
+[4/4] Conferindo os arquivos locais de estado...
+OK: state/dnsmasq, state/bind9 e state/test-results.
+RESULTADO: PASS (Configuração e sintaxe)
+
+===== DHCP nos aplicativos =====
+--- app1: endereços de eth0 ---
+2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.131/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43181sec preferred_lft 43181sec
+Lease de app1 observado após 1 tentativa(s).
+--- app2: endereços de eth0 ---
+2: eth0    inet 172.20.0.2/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+2: eth0    inet 172.20.0.123/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43180sec preferred_lft 43180sec
+Lease de app2 observado após 1 tentativa(s).
+OK: app1 recebeu 172.20.0.131 e possui arquivo de lease.
+OK: app2 recebeu 172.20.0.123 e possui arquivo de lease.
+Resultados legíveis pelos próximos testes: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/dhcp.env
+RESULTADO: PASS (DHCP nos aplicativos)
+
+===== DNS com os IPs atuais =====
+ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
+ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
+app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.131 resposta=172.20.0.131 registros=1
+app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.123 resposta=172.20.0.123 registros=1
+OK: dnsmasq responde com os IPs atuais dos dois leases.
+RESULTADO: PASS (DNS com os IPs atuais)
+
+===== Rotas HTTP do proxy =====
+OK: http://proxy-rev:90/app1/ identificou app1.
+OK: http://proxy-rev:90/app2/ identificou app2.
+OK: http://localhost:8081/ identificou app1 publicado.
+OK: http://localhost:8082/ identificou app2 publicado.
+RESULTADO: PASS (Rotas HTTP do proxy)
+
+===== HTML, CSS e ativos estáticos =====
+--- estrutura dos HTML e referências de estilo ---
+OK: app1/static/index.html usa HTML semântico e CSS compartilhado.
+OK: app2/static/index.html usa HTML semântico e CSS compartilhado.
+OK: rev-proxy/static/index.html usa HTML semântico e CSS compartilhado.
+OK: CSS compartilhado contém tokens, responsividade e reduced motion.
+--- HTML, CSS e imagem servidos pelo Nginx ---
+OK: http://localhost:8081/ preserva identidade e processa SSI.
+OK: http://localhost:8082/ preserva identidade e processa SSI.
+OK: http://localhost:8080/ preserva identidade e processa SSI.
+OK: http://localhost:8080/shared/styles.css retorna o CSS compartilhado como text/css.
+OK: http://localhost:8081/shared/styles.css retorna o CSS compartilhado como text/css.
+OK: http://localhost:8082/shared/styles.css retorna o CSS compartilhado como text/css.
+OK: http://localhost:8080/app1/shared/styles.css retorna o CSS compartilhado como text/css.
+OK: http://localhost:8080/app2/shared/styles.css retorna o CSS compartilhado como text/css.
+OK: porta 8081 mantém compatibilidade do endereço styles.css.
+OK: porta 8082 mantém compatibilidade do endereço styles.css.
+OK: GIF organizado responde como image/gif.
+OK: http://localhost:8080/shared/status-panel.js entrega o painel de status.
+OK: http://localhost:8081/shared/status-panel.js entrega o painel de status.
+OK: http://localhost:8082/shared/status-panel.js entrega o painel de status.
+OK: http://localhost:8080/app1/shared/status-panel.js entrega o painel de status.
+OK: http://localhost:8080/app2/shared/status-panel.js entrega o painel de status.
+OK: http://localhost:8080/ inclui o painel e mantém links /status e /details sem JavaScript.
+OK: http://localhost:8081/ inclui o painel e mantém links /status e /details sem JavaScript.
+OK: http://localhost:8082/ inclui o painel e mantém links /status e /details sem JavaScript.
+RESULTADO: PASS (HTML, CSS e ativos estáticos)
+
+===== Amostra de balanceamento =====
+Prontidão do upstream observada após 2 tentativa(s).
+Amostra em /aleatorio/: total=20 app1=10 app2=10 falhas=0
+OK: os dois backends apareceram na amostra de balanceamento.
+RESULTADO: PASS (Amostra de balanceamento)
+
+Relatório completo: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/fase-0-20261126T190022Z.txt
+Falhas: 0
+
+
+######## ./scripts/lab.sh test-bind9
+== named-checkconf dentro do container ==
+OK: configuração do BIND válida
+OK: bind9 rodando sem loop de restart (antes do teste)
+== replicação ns1 -> ns2 ==
+OK: serial SOA igual nos dois servidores (1795719599)
+OK: ns2 publica NS: ns1.DomainExpansion.com. ns2.DomainExpansion.com.
+OK: ns1.DomainExpansion.com -> ns1=[172.20.0.100] ns2=[172.20.0.100] autoritativo
+OK: ns2.DomainExpansion.com -> ns1=[172.20.0.101] ns2=[172.20.0.101] autoritativo
+OK: app-super-fodastico-1.DomainExpansion.com -> ns1=[172.20.0.131] ns2=[172.20.0.131] autoritativo
+OK: app-super-fodastico-2.DomainExpansion.com -> ns1=[172.20.0.123] ns2=[172.20.0.123] autoritativo
+OK: sem registros simulados (app-hyper-fodastico-* não existe)
+OK: PTR 172.20.0.131 -> app-super-fodastico-1.DomainExpansion.com. via ns2
+OK: novo lease bindprobe-18453.DomainExpansion.com=172.20.0.130 apareceu no ns1 em 0s e no ns2 em 5s
+OK: após DHCPRELEASE bindprobe-18453.DomainExpansion.com sumiu do ns1 e do ns2 em 8s
+OK: BIND9 secundário consistente com o dnsmasq.
+== restart do BIND9 ==
+OK: bind9 rodando sem loop de restart (após restart)
+serial ns1=1795719601 ns2=1795719601 app1@ns2=172.20.0.131
+OK: ns2 responde a zona após restart
+
+
+######## ./scripts/lab.sh test-mdns
+== 1. descoberta com tudo no ar ==
+  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
+OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
+OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.2:90
+OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.2
+OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app2</h1>
+== 2. desaparecimento: app2 parado ==
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
+OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
+OK: app-super-fodastico-2 não é mais anunciado (serviço parado)
+== 3. recuperação: app2 de volta ==
+app2 voltou a anunciar por mDNS em 17s (estado=READY)
+  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.2:90 "lab=redes-de-computadores-2" "path=/"
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
+OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
+OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.2:90
+OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.2
+OK: GET http://172.20.0.2:90/ (descoberto via mDNS) contém <h1>app2</h1>
+== 4. independência: ns1 (dnsmasq) e ns2 (bind9) parados ==
+  descoberto: app-super-fodastico-2\032\040lab\032RC2\041 -> app-super-fodastico-2.local 172.20.0.122:90 "lab=redes-de-computadores-2" "path=/"
+  descoberto: app-super-fodastico-1\032\040lab\032RC2\041 -> app-super-fodastico-1.local 172.20.0.3:90 "lab=redes-de-computadores-2" "path=/"
+OK: app-super-fodastico-1 anuncia _http._tcp em 172.20.0.3:90
+OK: avahi-resolve app-super-fodastico-1.local -> 172.20.0.3
+OK: GET http://172.20.0.3:90/ (descoberto via mDNS) contém <h1>app1</h1>
+OK: app-super-fodastico-2 anuncia _http._tcp em 172.20.0.122:90
+OK: avahi-resolve app-super-fodastico-2.local -> 172.20.0.122
+OK: GET http://172.20.0.122:90/ (descoberto via mDNS) contém <h1>app2</h1>
+OK: ns1 e ns2 religados
+
+
+######## ./scripts/lab.sh test-status
+Relatório executável de status e detalhes
+Data UTC: 2026-11-26T19:02:22Z
+Commit: ebcfbfa
+
+===== Configuração e sintaxe =====
+[1/4] Validando sintaxe dos scripts shell...
+OK: 31 scripts.
 [2/4] Validando sintaxe dos scripts Python sem gerar cache...
 OK: 3 scripts Python.
 [3/4] Validando o Compose, incluindo o perfil de testes...
@@ -18,14 +169,35 @@ RESULTADO: PASS (Configuração e sintaxe)
 OK: app1 /details contém IPs reais e /app1/status funciona pelo proxy.
 OK: app2 /details contém IPs reais e /app2/status funciona pelo proxy.
 OK: proxy mede DNS, backends, rotas e leases do dnsmasq.
-OK: lab status agrega core READY e BIND9 DOWN sem esconder o experimento quebrado.
+OK: lab status agrega core e global READY, com o BIND9 secundário em dia com o ns1.
 --- parando somente app1; proxy e app2 permanecem ativos ---
- Container redes-de-computadores-2-app1-1 Stopping 
- Container redes-de-computadores-2-app1-1 Stopped 
 OK: app1 DOWN, proxy DEGRADED e app2 READY foram observados no endpoint e no agregado.
 --- recuperando app1 e verificando histórico ---
- Container redes-de-computadores-2-app1-1 Starting 
- Container redes-de-computadores-2-app1-1 Started 
 OK: recuperação voltou para READY e a falha anterior de app1 permaneceu no histórico.
 OK: transições de status foram verificadas em runtime.
 RESULTADO: PASS (Status, detalhes, falha e recuperação)
+
+Relatório completo: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/status-20261126T190222Z.txt
+Falhas: 0
+
+
+######## regressão DDNS (./scripts/lab.sh test-ddns, mesma sessão)
+Executada às 18:53–18:59 UTC, antes do reset; o log bruto ficava em state/ e foi
+apagado pelo reset. Resumo copiado da saída da execução:
+RESULTADO: PASS (Configuração e sintaxe)
+RESULTADO: PASS (DHCP inicial nos aplicativos)
+RESULTADO: PASS (DNS inicial com os leases reais)
+RESULTADO: PASS (Ciclo de vida DDNS com clientes descartáveis)
+RESULTADO: PASS (Expiração por tempo em rede isolada)
+RESULTADO: PASS (Mudança real de IP, proxy e restart do dnsmasq)
+Falhas: 0
+
+
+######## ./scripts/lab.sh status
+GLOBAL: READY  CORE: READY  CHECKED_AT: 2026-11-26T19:02:02.063561+00:00
+SERVICE      PROCESS       RESTARTS  STATE      DETAIL
+app1         running       0         READY
+app2         running       0         READY
+proxy-rev    running       0         READY
+dnsmasq      running       0         READY
+bind9        running       0         READY

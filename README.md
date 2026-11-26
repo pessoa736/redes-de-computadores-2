@@ -12,8 +12,8 @@ Isto é um laboratório incremental, não um serviço pronto para produção. A 
 - DNS autoritativo/recursivo com dnsmasq;
 - DDNS funcional pela integração nativa dos leases DHCP com o DNS;
 - status e detalhes em tempo real para apps, proxy e infraestrutura DNS;
-- BIND9 como segundo servidor DNS, ainda em correção;
-- mDNS planejado para a próxima trilha depois do BIND9.
+- BIND9 como segundo DNS: secundário replicado (AXFR) da zona do dnsmasq;
+- mDNS/DNS-SD: os apps anunciam `.local` e `_http._tcp` por multicast (Avahi).
 
 A topologia inicial está em [docs/topologia-fase-0.md](docs/topologia-fase-0.md). As etapas atuais estão em [docs/ROADMAP.md](docs/ROADMAP.md) e a organização da disciplina em [docs/conteudo-didatico.md](docs/conteudo-didatico.md).
 
@@ -57,7 +57,7 @@ Endereços publicados no host:
 O primeiro comando apresenta o estado resumido de processo e função. O segundo produz JSON com endereços, leases, respostas DNS, upstreams e falhas anteriores.
 
 - `CORE`: app1, app2, proxy e dnsmasq;
-- `GLOBAL`: inclui o BIND9, que permanece em correção;
+- `GLOBAL`: inclui o BIND9 (DNS secundário);
 - `READY`: serviço executando seu papel;
 - `DEGRADED`: serviço responde, mas uma dependência falhou;
 - `DOWN`: processo parado ou função indisponível;
@@ -98,11 +98,39 @@ A bateria da Fase 1 verifica:
 
 A expiração usa uma rede isolada com lease de dois minutos, por isso a bateria completa leva alguns minutos.
 
+## Testar o BIND9 (segundo DNS)
+
+```sh
+./scripts/lab.sh test-bind9
+```
+
+Valida `named-checkconf`, estabilidade (sem loop de restart), serial igual no ns1 e no ns2, respostas autoritativas, PTR, ausência dos antigos registros `$GENERATE`, a chegada de um lease DHCP novo ao ns2 e sua remoção após `DHCPRELEASE`, e o restart do BIND. Cria um lease descartável. Detalhes em [docs/relatorio-fase-2.md](docs/relatorio-fase-2.md).
+
+Consultas manuais (de dentro da rede do lab):
+
+```sh
+dig @172.20.0.101 DomainExpansion.com SOA
+dig @172.20.0.101 app-super-fodastico-1.DomainExpansion.com
+cat state/bind9/db.DomainExpansion.com   # zona transferida, em texto
+```
+
+A rota `http://localhost:8080/ns2/app-super-fodastico-1/` acessa o app resolvendo pelo BIND9.
+
+## Testar o mDNS
+
+```sh
+./scripts/lab.sh test-mdns
+```
+
+**Atenção:** para app2 e depois dnsmasq+bind9 temporariamente (um trap religa tudo). Verifica `avahi-browse`/`avahi-resolve`, acesso ao endpoint descoberto, desaparecimento e recuperação do anúncio e a descoberta com ns1 e ns2 desligados. Detalhes em [docs/relatorio-fase-3.md](docs/relatorio-fase-3.md).
+
 ## Comandos do laboratório
 
 ```sh
 ./scripts/lab.sh status       # estado funcional resumido dos serviços
 ./scripts/lab.sh test-status  # para app1 e testa falha/recuperação
+./scripts/lab.sh test-bind9   # BIND9 secundário: AXFR, convergência, restart
+./scripts/lab.sh test-mdns    # mDNS/DNS-SD; para serviços temporariamente
 ./scripts/lab.sh logs         # logs de todos os serviços
 ./scripts/lab.sh logs app1    # logs de um serviço
 ./scripts/lab.sh restart      # reinicia sem apagar volumes nem state/
@@ -124,9 +152,10 @@ Os antigos `digtest.sh` e `curltest.sh` continuam disponíveis como atalhos, mas
 redes-de-computadores-2/
 ├── app1/                    # site e configuração Nginx do app1
 ├── app2/                    # site e configuração Nginx do app2
-├── bind9/                   # configuração e material de estudo do BIND9
+├── bind9/                   # BIND9 secundário (named.conf.local/options)
 ├── dnsmasq/                 # DHCP, DDNS nativo e hook histórico
 ├── docs/                    # roadmap, topologia e relatórios
+├── mdns/                    # Avahi: avahi-daemon.conf e serviço _http._tcp
 ├── rev-proxy/               # configuração e site do proxy
 ├── shared/static/           # CSS único compartilhado pelos três serviços
 ├── scripts/                 # ciclo de vida e agregação de status
@@ -142,7 +171,7 @@ redes-de-computadores-2/
 O diretório `state/` é local e ignorado pelo Git:
 
 - `state/dnsmasq/dnsmasq.leases`: leases usados pelo DDNS nativo;
-- `state/bind9/`: cache e zonas gravadas pelo BIND;
+- `state/bind9/`: zona transferida do ns1 (`db.DomainExpansion.com`, texto);
 - `state/test-results/`: endereços observados e relatórios das execuções.
 
 `dnsmasq/order.sh` e `dnsmasq/dinamic-hosts.example` pertencem ao experimento histórico por hook. Eles não são montados pelo Compose atual: usá-los junto com o mecanismo nativo produzia dois registros A idênticos. A análise está no relatório da Fase 1.
@@ -151,6 +180,8 @@ O diretório `state/` é local e ignorado pelo Git:
 
 - [Relatório da Fase 0](docs/relatorio-fase-0.md)
 - [Relatório da Fase 1 — DDNS](docs/relatorio-fase-1.md)
+- [Relatório da Fase 2 — BIND9](docs/relatorio-fase-2.md)
+- [Relatório da Fase 3 — mDNS](docs/relatorio-fase-3.md)
 - [Relatório de status e detalhes](docs/relatorio-status.md)
 - [Relatório de organização HTML/CSS](docs/relatorio-html-css.md)
 - [Roadmap completo](docs/ROADMAP.md)

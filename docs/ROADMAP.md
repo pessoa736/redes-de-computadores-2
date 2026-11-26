@@ -90,11 +90,13 @@ Relatório: `docs/relatorio-fase-1.md`.
 
 Execução mais recente: `docs/execucoes/latest.txt`.
 
-O BIND9 ainda está em correção e não foi marcado como funcional.
+A Fase 2 foi concluída: o BIND9 é secundário replicado da zona do dnsmasq, estável, e acompanha os leases em segundos. Relatório: `docs/relatorio-fase-2.md`.
+
+A Fase 3 foi concluída: app1 e app2 anunciam `.local` e `_http._tcp` por mDNS, descobertos com `avahi-browse` mesmo com ns1 e ns2 desligados. Relatório: `docs/relatorio-fase-3.md`.
 
 ## Ordem prática da unidade
 
-**Fase 0 concluída → Fase 1 concluída → Fase 2: segundo DNS com BIND9 → Fase 3: mDNS → Fase 4: integração e falhas.**
+**Fase 0 concluída → Fase 1 concluída → Fase 2 concluída (BIND9) → Fase 3 concluída (mDNS) → Fase 4: integração e falhas (parcial).**
 
 ---
 
@@ -138,7 +140,7 @@ Se houver interesse explícito, comparar o mecanismo nativo com DNS UPDATE/RFC 2
 
 ---
 
-## Fase 2 — Fazer o BIND9 funcionar como segundo DNS
+## Fase 2 — Fazer o BIND9 funcionar como segundo DNS — CONCLUÍDA
 
 **Pergunta:** uma segunda implementação de DNS consegue responder de forma estável pelos serviços do laboratório?
 
@@ -151,49 +153,53 @@ Na ausência de outra instrução, começar por uma zona própria alternativa, q
 
 ### Tarefas
 
-- [ ] Capturar o erro atual do BIND9 e explicar o motivo dos reinícios.
-- [ ] Registrar o modelo escolhido: zona alternativa ou secundário.
-- [ ] Manter configuração somente leitura separada do estado gravável em `state/bind9/`.
-- [ ] Validar a configuração com `named-checkconf` e a zona primária com `named-checkzone`.
-- [ ] Remover registros `$GENERATE` que apenas simulam clientes de todo o pool DHCP.
-- [ ] Testar SOA, NS, A e PTR diretamente contra `172.20.0.101`.
-- [ ] Reiniciar o BIND e confirmar que ele permanece estável e continua respondendo.
-- [ ] Expor status/detalhes do processo, zona, serial SOA, registros e última falha.
-- [ ] Integrar o domínio alternativo ao proxy, se essa for a arquitetura escolhida.
-- [ ] Se a opção for secundário, testar AXFR e convergência dos seriais SOA sem esperar conteúdo diferente do primário.
+- [x] Capturar o erro atual do BIND9 e explicar o motivo dos reinícios (`named` sem `CAP_DAC_OVERRIDE` não gravava em `state/bind9`).
+- [x] Registrar o modelo escolhido: **secundário replicado** de `DomainExpansion.com`.
+- [x] Manter configuração somente leitura separada do estado gravável em `state/bind9/`.
+- [x] Validar a configuração com `named-checkconf` (não há zona primária local para `named-checkzone`).
+- [x] Remover registros `$GENERATE` que apenas simulam clientes de todo o pool DHCP.
+- [x] Testar SOA, NS, A e PTR diretamente contra `172.20.0.101` (PTR encaminhado: o dnsmasq não faz AXFR da reversa).
+- [x] Reiniciar o BIND e confirmar que ele permanece estável e continua respondendo.
+- [x] Expor status/detalhes do processo, zona, serial SOA, registros e última falha.
+- [x] Rota `/ns2/<serviço>/` do proxy resolvendo pelo BIND9 com os nomes reais.
+- [x] Testar AXFR e convergência dos seriais SOA (lease novo no ns2 em 1–5 s; remoção em ~7 s).
 
 ### Critérios de conclusão
 
-- [ ] O BIND9 permanece em execução sem loop de restart.
-- [ ] O papel do servidor e sua zona estão documentados.
-- [ ] As consultas respondidas são autoritativas e condizem com leases/serviços reais.
-- [ ] Os domínios escolhidos funcionam após restart e pelos clientes do laboratório.
-- [ ] O relatório explica a diferença entre resolver, autoridade, zona alternativa e secundário.
+- [x] O BIND9 permanece em execução sem loop de restart.
+- [x] O papel do servidor e sua zona estão documentados.
+- [x] As consultas respondidas são autoritativas e condizem com leases/serviços reais.
+- [x] Os domínios escolhidos funcionam após restart e pelos clientes do laboratório.
+- [x] O relatório explica a diferença entre resolver, autoridade, zona alternativa e secundário.
+
+Teste: `./scripts/lab.sh test-bind9`.
 
 ---
 
-## Fase 3 — Implementar mDNS e descoberta de serviços
+## Fase 3 — Implementar mDNS e descoberta de serviços — CONCLUÍDA
 
 **Pergunta:** clientes conseguem descobrir os serviços por multicast em `.local`, sem consultar o DNS unicast do laboratório?
 
 ### Tarefas
 
-- [ ] Usar nomes `.local` e UDP 5353 multicast.
-- [ ] Começar com um único Avahi no host ou em um container com `network_mode: host`.
-- [ ] Publicar os endpoints HTTP dos aplicativos com DNS-SD, por exemplo `_http._tcp`.
-- [ ] Verificar descoberta com `avahi-browse` e resolução com `avahi-resolve`.
-- [ ] Expor anúncios, descobertas, nomes `.local`, alvos, portas e última falha no status.
-- [ ] Acessar o serviço descoberto e confirmar nome, alvo e porta.
-- [ ] Testar desaparecimento/recuperação do anúncio ao parar um serviço.
+- [x] Usar nomes `.local` e UDP 5353 multicast.
+- [x] Avahi dentro de cada app, na rede Docker (a bridge repassa multicast; `network_mode: host` não foi necessário).
+- [x] Publicar os endpoints HTTP dos aplicativos com DNS-SD `_http._tcp` (`mdns/http.service`).
+- [x] Verificar descoberta com `avahi-browse` e resolução com `avahi-resolve`.
+- [x] Expor nome `.local`, IPs anunciados, respondedor e última falha no status (`checks.mdns`).
+- [x] Acessar o serviço descoberto e confirmar nome, alvo e porta.
+- [x] Testar desaparecimento/recuperação do anúncio ao parar um serviço.
 - [ ] Se houver ambiente, repetir a descoberta a partir de outro dispositivo da LAN.
 - [ ] Só depois estudar integração do proxy com nomes `.local`.
 
 ### Critérios de conclusão
 
-- [ ] Os serviços aparecem na descoberta multicast.
-- [ ] Os nomes `.local` resolvem sem depender de ns1 ou ns2.
-- [ ] O acesso ao endpoint descoberto funciona.
-- [ ] O escopo — host, containers ou LAN — e suas limitações estão documentados.
+- [x] Os serviços aparecem na descoberta multicast.
+- [x] Os nomes `.local` resolvem sem depender de ns1 ou ns2.
+- [x] O acesso ao endpoint descoberto funciona.
+- [x] O escopo — host, containers ou LAN — e suas limitações estão documentados.
+
+Teste: `./scripts/lab.sh test-mdns`.
 
 ---
 
@@ -203,7 +209,7 @@ Na ausência de outra instrução, começar por uma zona própria alternativa, q
 - [ ] Parar um DNS e observar quais clientes/rotas são afetados.
 - [ ] Parar um backend e medir o comportamento do balanceamento.
 - [x] Confirmar que a falha aparece como `DEGRADED`/`DOWN` no status e que a recuperação volta para `READY`.
-- [ ] Executar mDNS sem os servidores DNS unicast para demonstrar independência.
+- [x] Executar mDNS sem os servidores DNS unicast para demonstrar independência (`test-mdns`, cenário 4).
 - [ ] Reiniciar toda a stack e comparar com uma subida limpa.
 - [ ] Consolidar resultados esperados, observados e limitações.
 
@@ -221,7 +227,7 @@ A bibliografia e suas conexões possíveis estão organizadas em `docs/conteudo-
 
 ## Próxima sessão
 
-1. Capturar os logs do BIND9 e declarar zona alternativa ou secundário replicado.
-2. Corrigir somente o BIND9 e testar autoridade, registros, restart e status/detalhes.
-3. Integrar o domínio escolhido ao proxy sem regredir o DDNS e o agregado de status.
-4. Depois do segundo DNS estável, implementar mDNS como experimento separado do DNS unicast.
+1. Fase 4: parar o ns1 e medir o que continua funcionando só com o ns2 (clientes, rotas `/ns1/` e `/ns2/`).
+2. Fase 4: parar um backend e medir o balanceamento; comparar restart total com subida limpa.
+3. Opcional: mDNS a partir de outro dispositivo da LAN (Avahi com `network_mode: host` ou refletor).
+4. Opcional: proxy consumindo nomes `.local`.
