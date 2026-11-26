@@ -15,7 +15,8 @@ Uso: ./scripts/lab.sh <comando> [argumentos]
   reset     DESTRUTIVO: remove containers, volumes e state/; depois sobe tudo.
   test      Executa a bateria da Fase 0 e grava um relatório em state/.
   test-ddns Executa os testes da Fase 1; recria app1 e clientes descartáveis.
-  status    Mostra os containers do laboratório.
+  test-status Para app1 e valida status, degradação e recuperação.
+  status    Mede os serviços; use --details para JSON diagnóstico completo.
   logs      Encaminha argumentos para docker compose logs.
 EOF
 }
@@ -82,9 +83,15 @@ case "${1:-}" in
         require_docker
         exec "$ROOT/tests/run-ddns.sh"
         ;;
+    test-status)
+        prepare
+        require_docker
+        exec "$ROOT/tests/run-status.sh"
+        ;;
     status)
         require_docker
-        "${COMPOSE[@]}" --profile test ps -a
+        shift
+        exec python3 "$ROOT/scripts/lab_status.py" "$@"
         ;;
     logs)
         require_docker

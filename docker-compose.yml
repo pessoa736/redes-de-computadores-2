@@ -31,8 +31,21 @@ services:
   proxy-rev:
     hostname: proxy-reverso-super-fodastico
     # A re-resolução dinâmica de upstreams no Nginx OSS exige >= 1.27.3.
-    image: nginx:1.29
+    image: rc2-proxy-rev:latest
+    build:
+      context: .
+      dockerfile: rev-proxy/Dockerfile
+    entrypoint: ["/usr/local/bin/with-status.sh"]
     working_dir: /var/www/html/
+    environment:
+      STATUS_ROLE: proxy
+      DNS_SERVER: 172.20.0.100
+      DNS2_SERVER: 172.20.0.101
+      DOMAIN: DomainExpansion.com
+      APP1_NAME: app-super-fodastico-1.DomainExpansion.com
+      APP2_NAME: app-super-fodastico-2.DomainExpansion.com
+      APP1_MARKER: "<h1>app1</h1>"
+      APP2_MARKER: "<h1>app2</h1>"
     ports:
       - "8080:90"
     volumes:
@@ -40,7 +53,9 @@ services:
       - ./rev-proxy/resolv.conf:/etc/resolv.conf:ro
       - ./rev-proxy/logs/:/etc/nginx/logs:rw
       - ./rev-proxy/static/:/var/www/html/:ro
+      - ./shared/static:/var/www/html/shared:ro
       - ./rev-proxy/esperar-dns.sh:/docker-entrypoint.d/esperar-dns.sh:ro
+      - ./state/dnsmasq:/state/dnsmasq:ro
     command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - dnsmasq
@@ -54,12 +69,18 @@ services:
     build:
       context: .
       dockerfile: dockerfile-app-setup
+    environment:
+      STATUS_ROLE: app1
+      APP_FQDN: app-super-fodastico-1.DomainExpansion.com
+      EXPECTED_MARKER: "<h1>app1</h1>"
+      DNS_SERVER: 172.20.0.100
     ports:
       - "8081:90"
     volumes:
       - ./app1/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./app1/logs/:/etc/nginx/logs:rw
       - ./app1/static/:/var/www/html/:ro
+      - ./shared/static:/var/www/html/shared:ro
     command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - dnsmasq
@@ -73,12 +94,18 @@ services:
     build:
       context: .
       dockerfile: dockerfile-app-setup
+    environment:
+      STATUS_ROLE: app2
+      APP_FQDN: app-super-fodastico-2.DomainExpansion.com
+      EXPECTED_MARKER: "<h1>app2</h1>"
+      DNS_SERVER: 172.20.0.100
     ports:
       - "8082:90"
     volumes:
       - ./app2/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./app2/logs/:/etc/nginx/logs:rw
       - ./app2/static/:/var/www/html/:ro
+      - ./shared/static:/var/www/html/shared:ro
     command: ["nginx", "-g", "daemon off;"]
     depends_on:
       - dnsmasq

@@ -27,4 +27,7 @@ fi
 # torna `docker compose restart` idempotente em vez de falhar com "File exists".
 rm -f /etc/nginx/sites-enabled/default.conf
 
+# O adaptador mede o estado sob demanda; nenhum JSON estático é gerado no boot.
+python3 /opt/lab-status/server.py &
+
 exec /docker-entrypoint.sh "$@"

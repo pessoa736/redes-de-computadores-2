@@ -20,6 +20,16 @@ server
     resolver 172.20.0.100 valid=5s ipv6=off;
     resolver_timeout 5s;
 
+    location = /status
+    {
+        proxy_pass http://127.0.0.1:91/status;
+    }
+
+    location = /details
+    {
+        proxy_pass http://127.0.0.1:91/details;
+    }
+
     location /
     {
         root /var/www/html;
@@ -32,16 +42,16 @@ server
         proxy_pass http://apps/;
     }
 
-    location /app1/
+    location ~ ^/app1/(?<app1_path>.*)$
     {
         set $backend_app1 app-super-fodastico-1.DomainExpansion.com;
-        proxy_pass http://$backend_app1:90/;
+        proxy_pass http://$backend_app1:90/$app1_path$is_args$args;
     }
 
-    location /app2/
+    location ~ ^/app2/(?<app2_path>.*)$
     {
         set $backend_app2 app-super-fodastico-2.DomainExpansion.com;
-        proxy_pass http://$backend_app2:90/;
+        proxy_pass http://$backend_app2:90/$app2_path$is_args$args;
     }
 
     location ~ ^/ns1/(?<svc>[^/]+)/?(?<resto>.*)$
