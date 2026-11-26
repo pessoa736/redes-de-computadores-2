@@ -18,6 +18,9 @@ Uso: ./scripts/lab.sh <comando> [argumentos]
   test-status Para app1 e valida status, degradação e recuperação.
   test-bind9 Valida o BIND9 secundário: AXFR, convergência, PTR e restart.
   test-mdns Valida mDNS/DNS-SD; para app2, dnsmasq e bind9 temporariamente.
+  test-mdns-proxy Estudo: Nginx com nomes .local (para app1 por instantes).
+  test-falhas Fase 4: para ns1, ns2 e app1, reinicia tudo e faz subida limpa
+            (apaga state/dnsmasq e state/bind9); compara esperado x observado.
   status    Mede os serviços; use --details para JSON diagnóstico completo.
   logs      Encaminha argumentos para docker compose logs.
 EOF
@@ -61,7 +64,13 @@ case "${1:-}" in
     restart)
         prepare
         require_docker
-        "${COMPOSE[@]}" restart
+        # Ordem importa (Fase 4): os apps liberam o lease (DHCPRELEASE) ao
+        # receber SIGTERM. Um `compose restart` simples para o dnsmasq ao
+        # mesmo tempo, o RELEASE (UDP, sem confirmação) se perde e o lease
+        # fica órfão por 12 h. Clientes param antes do servidor DHCP.
+        "${COMPOSE[@]}" stop proxy-rev app1 app2
+        "${COMPOSE[@]}" restart dnsmasq bind9
+        "${COMPOSE[@]}" start app1 app2 proxy-rev
         "${COMPOSE[@]}" ps -a
         ;;
     reset)
@@ -99,6 +108,16 @@ case "${1:-}" in
         prepare
         require_docker
         exec "$ROOT/tests/test-mdns.sh"
+        ;;
+    test-mdns-proxy)
+        prepare
+        require_docker
+        exec "$ROOT/tests/test-mdns-proxy.sh"
+        ;;
+    test-falhas)
+        prepare
+        require_docker
+        exec "$ROOT/tests/test-falhas.sh"
         ;;
     status)
         require_docker

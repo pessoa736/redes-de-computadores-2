@@ -37,4 +37,19 @@ avahi-daemon --daemonize --no-chroot --no-rlimits || \
 # O adaptador mede o estado sob demanda; nenhum JSON estático é gerado no boot.
 python3 /opt/lab-status/server.py &
 
-exec /docker-entrypoint.sh "$@"
+# Fase 4 — desligamento limpo. O Docker gera um MAC novo a cada start, então
+# o dnsmasq trata o app religado como OUTRO cliente: o lease antigo ficava
+# órfão até expirar (12 h) e o pool de 41 IPs esvaziava (medido: 10 órfãos
+# depois de um restart). No SIGTERM de `docker stop`/`restart`, o app envia
+# DHCPRELEASE: o lease e o nome DNS somem na hora e o IP volta ao pool.
+# (SIGKILL/queda real continuam dependendo da expiração do lease.)
+release_and_stop() {
+    dhclient -r -cf /etc/dhcp/dhclient.conf eth0 2>/dev/null || true
+    kill -TERM "$child" 2>/dev/null
+    wait "$child"
+    exit $?
+}
+/docker-entrypoint.sh "$@" &
+child=$!
+trap release_and_stop TERM INT
+wait "$child"

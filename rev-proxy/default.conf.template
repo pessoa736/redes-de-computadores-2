@@ -20,6 +20,13 @@ server
     resolver 172.20.0.100 valid=5s ipv6=off;
     resolver_timeout 5s;
 
+    # Fase 4: o padrão de proxy_connect_timeout é 60 s. Com um backend parado,
+    # o IP antigo deixa de existir e a conexão só falha quando o ARP desiste
+    # (~3 s) ou no timeout: medimos /app1/ pendurado >12 s e um pedido do
+    # balanceamento levando 7,2 s antes do failover. 2 s numa rede local é
+    # folgado e faz o Nginx desistir cedo e tentar o próximo upstream.
+    proxy_connect_timeout 2s;
+
     location = /status
     {
         proxy_pass http://127.0.0.1:91/status;
