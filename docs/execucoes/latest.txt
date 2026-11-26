@@ -1,192 +1,31 @@
-Relatório executável da Fase 1 — DDNS funcional
-Data UTC: 2026-11-19T23:35:30Z
-Commit: 0d793d7
-Diretório: /home/davi/Documents/GitHub/redes-de-computadores-2
-
+Relatório executável de status e detalhes
+Data UTC: 2026-11-20T04:32:12Z
+Commit: 118de5e
 
 ===== Configuração e sintaxe =====
-[1/3] Validando sintaxe dos scripts shell...
-OK: 23 scripts.
-[2/3] Validando o Compose, incluindo o perfil de testes...
+[1/4] Validando sintaxe dos scripts shell...
+OK: 27 scripts.
+[2/4] Validando sintaxe dos scripts Python sem gerar cache...
+OK: 3 scripts Python.
+[3/4] Validando o Compose, incluindo o perfil de testes...
 OK: docker-compose.yml.
-[3/3] Conferindo os arquivos locais de estado...
+[4/4] Conferindo os arquivos locais de estado...
 OK: state/dnsmasq, state/bind9 e state/test-results.
 RESULTADO: PASS (Configuração e sintaxe)
 
-===== DHCP inicial nos aplicativos =====
---- app1: endereços de eth0 ---
-2: eth0    inet 172.20.0.112/16 brd 172.20.255.255 scope global dynamic eth0\       valid_lft 42775sec preferred_lft 42775sec
-2: eth0    inet 172.20.0.3/16 scope global secondary eth0\       valid_lft forever preferred_lft forever
-Lease de app1 observado após 1 tentativa(s).
---- app2: endereços de eth0 ---
-2: eth0    inet 172.20.0.148/16 brd 172.20.255.255 scope global dynamic eth0\       valid_lft 42767sec preferred_lft 42767sec
-2: eth0    inet 172.20.0.2/16 scope global secondary eth0\       valid_lft forever preferred_lft forever
-Lease de app2 observado após 1 tentativa(s).
-OK: app1 recebeu 172.20.0.112 e possui arquivo de lease.
-OK: app2 recebeu 172.20.0.148 e possui arquivo de lease.
-Resultados legíveis pelos próximos testes: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/dhcp.env
-RESULTADO: PASS (DHCP inicial nos aplicativos)
-
-===== DNS inicial com os leases reais =====
-time="2026-11-19T20:35:30-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
- Container redes-de-computadores-2-lab-client-run-b9450c46b977 Creating 
- Container redes-de-computadores-2-lab-client-run-b9450c46b977 Created 
-ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
-ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
-app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.112 resposta=172.20.0.112 registros=1
-app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.148 resposta=172.20.0.148 registros=1
-OK: dnsmasq responde com os IPs atuais dos dois leases.
-RESULTADO: PASS (DNS inicial com os leases reais)
-
-===== Ciclo de vida DDNS com clientes descartáveis =====
-time="2026-11-19T20:35:31-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
-Cenário: clientes concorrentes ddns-fase1-1795131331-1335055-a e ddns-fase1-1795131331-1335055-b.
-Cliente A pronto após 8 tentativa(s).
-Cliente B pronto após 1 tentativa(s).
-DNS convergiu: ddns-fase1-1795131331-1335055-a.DomainExpansion.com -> 172.20.0.131 (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795131331-1335055-b.DomainExpansion.com -> 172.20.0.117 (1 tentativa(s)).
-Sem duplicidade: ddns-fase1-1795131331-1335055-a.DomainExpansion.com possui exatamente um registro A.
-Sem duplicidade: ddns-fase1-1795131331-1335055-b.DomainExpansion.com possui exatamente um registro A.
-Renovando/revalidando o cliente A sem alterar o endereço esperado.
-Internet Systems Consortium DHCP Client 4.4.3-P1
-Copyright 2004-2022 Internet Systems Consortium.
-All rights reserved.
-For info, please visit https://www.isc.org/software/dhcp/
-
-Listening on LPF/eth0/b6:47:e7:e1:93:de
-Sending on   LPF/eth0/b6:47:e7:e1:93:de
-Sending on   Socket/fallback
-xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement
-xid: rand init seed (0x7e5382cc) built using gethostid
-DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 3 (xid=0xb5037c26)
-DHCPOFFER of 172.20.0.131 from 172.20.0.100
-DHCPREQUEST for 172.20.0.131 on eth0 to 255.255.255.255 port 67 (xid=0x267c03b5)
-DHCPACK of 172.20.0.131 from 172.20.0.100 (xid=0xb5037c26)
-Error: ipv4: Address already assigned.
-bound to 172.20.0.131 -- renewal in 20338 seconds.
-DNS convergiu: ddns-fase1-1795131331-1335055-a.DomainExpansion.com -> 172.20.0.131 (1 tentativa(s)).
-Sem duplicidade: ddns-fase1-1795131331-1335055-a.DomainExpansion.com possui exatamente um registro A.
-Cliente C assume o hostname de A enquanto A e B continuam ativos.
-Cliente C pronto após 4 tentativa(s).
-DNS convergiu: ddns-fase1-1795131331-1335055-a.DomainExpansion.com -> 172.20.0.142 (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795131331-1335055-b.DomainExpansion.com -> 172.20.0.117 (1 tentativa(s)).
-Sem duplicidade: ddns-fase1-1795131331-1335055-a.DomainExpansion.com possui exatamente um registro A.
-Sem duplicidade: ddns-fase1-1795131331-1335055-b.DomainExpansion.com possui exatamente um registro A.
-Liberando lease do cliente A.
-Killed old client process
-DNS convergiu: ddns-fase1-1795131331-1335055-a.DomainExpansion.com -> 172.20.0.142 (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795131331-1335055-b.DomainExpansion.com -> 172.20.0.117 (1 tentativa(s)).
-Liberando lease do cliente B.
-Killed old client process
-Liberando lease do cliente C.
-Killed old client process
-DNS convergiu: ddns-fase1-1795131331-1335055-a.DomainExpansion.com -> <sem A> (1 tentativa(s)).
-DNS convergiu: ddns-fase1-1795131331-1335055-b.DomainExpansion.com -> <sem A> (1 tentativa(s)).
-Enviando hostname inválido com espaço; o hostname Docker válido não deve vazar para o DNS.
-Cliente D pronto após 4 tentativa(s).
-DNS convergiu: ddns-fase1-1795131331-1335055-valid.DomainExpansion.com -> <sem A> (1 tentativa(s)).
-OK: hostname inválido ficou sem nome publicado (marcação * no lease).
-Liberando lease do cliente D.
-Killed old client process
-OK: registro, renovação, substituição e remoção convergiram sem resíduos.
-RESULTADO: PASS (Ciclo de vida DDNS com clientes descartáveis)
-
-===== Expiração por tempo em rede isolada =====
-time="2026-11-19T20:35:57-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
-Lease curto registrado: cliente-expira.DomainExpansion.test -> 172.30.0.109.
-OK: renovação periódica observada após aproximadamente 47s, mantendo 172.30.0.109.
-OK: registro expirou sem DHCPRELEASE após aproximadamente 118s.
-RESULTADO: PASS (Expiração por tempo em rede isolada)
-
-===== Mudança real de IP, proxy e restart do dnsmasq =====
-Estado inicial: app1 DHCP=172.20.0.112 proxy_started=2026-11-19T23:28:03.695011876Z.
- Container redes-de-computadores-2-app1-1 Recreate 
- Container redes-de-computadores-2-app1-1 Recreated 
+===== Status, detalhes, falha e recuperação =====
+--- status inicial e detalhes reais ---
+OK: app1 /details contém IPs reais e /app1/status funciona pelo proxy.
+OK: app2 /details contém IPs reais e /app2/status funciona pelo proxy.
+OK: proxy mede DNS, backends, rotas e leases do dnsmasq.
+OK: lab status agrega core READY e BIND9 DOWN sem esconder o experimento quebrado.
+--- parando somente app1; proxy e app2 permanecem ativos ---
+ Container redes-de-computadores-2-app1-1 Stopping 
+ Container redes-de-computadores-2-app1-1 Stopped 
+OK: app1 DOWN, proxy DEGRADED e app2 READY foram observados no endpoint e no agregado.
+--- recuperando app1 e verificando histórico ---
  Container redes-de-computadores-2-app1-1 Starting 
  Container redes-de-computadores-2-app1-1 Started 
---- app1: endereços de eth0 ---
-2: eth0    inet 172.20.0.3/16 brd 172.20.255.255 scope global eth0\       valid_lft forever preferred_lft forever
-2: eth0    inet 172.20.0.141/16 brd 172.20.255.255 scope global secondary dynamic eth0\       valid_lft 43200sec preferred_lft 43200sec
-Lease de app1 observado após 4 tentativa(s).
---- app2: endereços de eth0 ---
-2: eth0    inet 172.20.0.148/16 brd 172.20.255.255 scope global dynamic eth0\       valid_lft 42566sec preferred_lft 42566sec
-2: eth0    inet 172.20.0.2/16 scope global secondary eth0\       valid_lft forever preferred_lft forever
-Lease de app2 observado após 1 tentativa(s).
-OK: app1 recebeu 172.20.0.141 e possui arquivo de lease.
-OK: app2 recebeu 172.20.0.148 e possui arquivo de lease.
-Resultados legíveis pelos próximos testes: /home/davi/Documents/GitHub/redes-de-computadores-2/state/test-results/dhcp.env
-Novo lease observado: app1 172.20.0.112 -> 172.20.0.141; app2=172.20.0.148.
-time="2026-11-19T20:38:52-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
- Container redes-de-computadores-2-lab-client-run-436e2301db7d Creating 
- Container redes-de-computadores-2-lab-client-run-436e2301db7d Created 
-ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
-ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
-app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.141 resposta=172.20.0.141 registros=1
-app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.148 resposta=172.20.0.148 registros=1
-OK: dnsmasq responde com os IPs atuais dos dois leases.
-time="2026-11-19T20:38:53-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
- Container redes-de-computadores-2-lab-client-run-8cf424919d8c Creating 
- Container redes-de-computadores-2-lab-client-run-8cf424919d8c Created 
-OK: http://proxy-rev:90/app1/ identificou app1.
-OK: http://proxy-rev:90/app2/ identificou app2.
-OK: http://localhost:8081/ identificou app1 publicado.
-OK: http://localhost:8082/ identificou app2 publicado.
-time="2026-11-19T20:38:54-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
- Container redes-de-computadores-2-lab-client-run-b1171362a563 Creating 
- Container redes-de-computadores-2-lab-client-run-b1171362a563 Created 
-Prontidão do upstream observada após 2 tentativa(s).
-Amostra em /aleatorio/: total=20 app1=10 app2=10 falhas=0
-OK: os dois backends apareceram na amostra de balanceamento.
-OK: proxy permaneceu no mesmo processo durante a mudança de IP.
-Reiniciando somente o dnsmasq para testar persistência do estado dinâmico.
- Container redes-de-computadores-2-dnsmasq-1 Restarting 
- Container redes-de-computadores-2-dnsmasq-1 Started 
-time="2026-11-19T20:39:06-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
- Container redes-de-computadores-2-lab-client-run-e8ae9a312629 Creating 
- Container redes-de-computadores-2-lab-client-run-e8ae9a312629 Created 
-ns1.DomainExpansion.com                          esperado=172.20.0.100 resposta=172.20.0.100 registros=1
-ns2.DomainExpansion.com                          esperado=172.20.0.101 resposta=172.20.0.101 registros=1
-app-super-fodastico-1.DomainExpansion.com        esperado=172.20.0.141 resposta=172.20.0.141 registros=1
-app-super-fodastico-2.DomainExpansion.com        esperado=172.20.0.148 resposta=172.20.0.148 registros=1
-OK: dnsmasq responde com os IPs atuais dos dois leases.
-time="2026-11-19T20:39:07-03:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Building 
- Image rc2-lab-client:latest Built 
- Image rc2-lab-client:latest Built 
- Container redes-de-computadores-2-lab-client-run-8349f36ab240 Creating 
- Container redes-de-computadores-2-lab-client-run-8349f36ab240 Created 
-OK: http://proxy-rev:90/app1/ identificou app1.
-OK: http://proxy-rev:90/app2/ identificou app2.
-OK: http://localhost:8081/ identificou app1 publicado.
-OK: http://localhost:8082/ identificou app2 publicado.
-OK: mudança de IP e restart do dnsmasq preservaram DNS e acesso HTTP.
-RESULTADO: PASS (Mudança real de IP, proxy e restart do dnsmasq)
+OK: recuperação voltou para READY e a falha anterior de app1 permaneceu no histórico.
+OK: transições de status foram verificadas em runtime.
+RESULTADO: PASS (Status, detalhes, falha e recuperação)

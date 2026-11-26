@@ -11,6 +11,7 @@ Isto é um laboratório incremental, não um serviço pronto para produção. A 
 - DHCP com dnsmasq;
 - DNS autoritativo/recursivo com dnsmasq;
 - DDNS funcional pela integração nativa dos leases DHCP com o DNS;
+- status e detalhes em tempo real para apps, proxy e infraestrutura DNS;
 - BIND9 como segundo servidor DNS, ainda em correção;
 - mDNS planejado para a próxima trilha depois do BIND9.
 
@@ -21,6 +22,7 @@ A topologia inicial está em [docs/topologia-fase-0.md](docs/topologia-fase-0.md
 - Docker Engine;
 - Docker Compose v2;
 - permissão para acessar o daemon do Docker;
+- Python 3 no host para o agregador de status;
 - portas 8080, 8081 e 8082 livres no host.
 
 ## Subir e testar
@@ -32,7 +34,7 @@ A partir da raiz do repositório:
 ./scripts/lab.sh test
 ```
 
-O primeiro comando prepara os diretórios locais de estado, constrói as imagens e sobe os serviços. O segundo constrói o cliente de testes e verifica configuração, DHCP, DNS, rotas do proxy, portas publicadas e uma amostra de balanceamento.
+O primeiro comando prepara os diretórios locais de estado, constrói as imagens e sobe os serviços. O segundo constrói o cliente de testes e verifica configuração, DHCP, DNS, rotas do proxy, portas publicadas, HTML/CSS/ativos estáticos e uma amostra de balanceamento.
 
 Os testes não executam `apt-get install`: `curl`, `dig`, `dhclient` e as demais ferramentas pertencem à imagem `lab-client`.
 
@@ -44,6 +46,36 @@ Endereços publicados no host:
 - balanceamento: http://localhost:8080/aleatorio/
 - app1 direto: http://localhost:8081/
 - app2 direto: http://localhost:8082/
+
+## Consultar status e detalhes
+
+```sh
+./scripts/lab.sh status
+./scripts/lab.sh status --details
+```
+
+O primeiro comando apresenta o estado resumido de processo e função. O segundo produz JSON com endereços, leases, respostas DNS, upstreams e falhas anteriores.
+
+- `CORE`: app1, app2, proxy e dnsmasq;
+- `GLOBAL`: inclui o BIND9, que permanece em correção;
+- `READY`: serviço executando seu papel;
+- `DEGRADED`: serviço responde, mas uma dependência falhou;
+- `DOWN`: processo parado ou função indisponível;
+- `UNKNOWN`: medida funcional indisponível.
+
+Endpoints HTTP:
+
+- proxy: http://localhost:8080/status e http://localhost:8080/details
+- app1: http://localhost:8081/status e http://localhost:8081/details
+- app2: http://localhost:8082/status e http://localhost:8082/details
+
+Cada consulta mede o estado no momento; não existe JSON estático de saúde. Para validar também a falha e a recuperação:
+
+```sh
+./scripts/lab.sh test-status
+```
+
+**Atenção:** esse teste para app1, verifica app1 DOWN/proxy DEGRADED e depois o reinicia. Um trap tenta recuperar app1 mesmo quando uma asserção falha.
 
 ## Testar o DDNS
 
@@ -69,7 +101,8 @@ A expiração usa uma rede isolada com lease de dois minutos, por isso a bateria
 ## Comandos do laboratório
 
 ```sh
-./scripts/lab.sh status       # estado dos containers
+./scripts/lab.sh status       # estado funcional resumido dos serviços
+./scripts/lab.sh test-status  # para app1 e testa falha/recuperação
 ./scripts/lab.sh logs         # logs de todos os serviços
 ./scripts/lab.sh logs app1    # logs de um serviço
 ./scripts/lab.sh restart      # reinicia sem apagar volumes nem state/
@@ -95,7 +128,9 @@ redes-de-computadores-2/
 ├── dnsmasq/                 # DHCP, DDNS nativo e hook histórico
 ├── docs/                    # roadmap, topologia e relatórios
 ├── rev-proxy/               # configuração e site do proxy
-├── scripts/lab.sh           # preparação e ciclo de vida do laboratório
+├── shared/static/           # CSS único compartilhado pelos três serviços
+├── scripts/                 # ciclo de vida e agregação de status
+├── status/                  # adaptador HTTP vivo dos apps e do proxy
 ├── tests/                   # imagem e testes separados por responsabilidade
 ├── docker-compose.yml
 ├── dockerfile-app-setup
@@ -116,6 +151,8 @@ O diretório `state/` é local e ignorado pelo Git:
 
 - [Relatório da Fase 0](docs/relatorio-fase-0.md)
 - [Relatório da Fase 1 — DDNS](docs/relatorio-fase-1.md)
+- [Relatório de status e detalhes](docs/relatorio-status.md)
+- [Relatório de organização HTML/CSS](docs/relatorio-html-css.md)
 - [Roadmap completo](docs/ROADMAP.md)
 - `docs/execucoes/latest.txt`: execução mais recente;
 - `docs/execucoes/historico.tar.gz`: execuções anteriores compactadas.
